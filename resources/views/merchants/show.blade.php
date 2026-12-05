@@ -4,11 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detail Merchant - FoodRescue</title>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f5;
-            padding: 30px;
+            padding: 30px 15px;
         }
 
         .container {
@@ -19,7 +24,9 @@
             border-radius: 10px;
         }
 
-        h1 { color: #237a45; }
+        h1 {
+            color: #237a45;
+        }
 
         .item {
             padding: 12px 0;
@@ -42,27 +49,25 @@
             border-radius: 5px;
         }
 
-        .back { background: #666; }
+        .back {
+            background: #666;
+        }
     </style>
 </head>
+
 <body>
 
 <div class="container">
     <h1>Detail Merchant</h1>
 
     <div class="item">
-        <span class="label">ID Merchant</span>
-        {{ $merchant->id }}
+        <span class="label">Username Merchant</span>
+        {{ $merchant->username }}
     </div>
 
     <div class="item">
         <span class="label">Nama Merchant</span>
         {{ $merchant->merchant_name }}
-    </div>
-
-    <div class="item">
-        <span class="label">Pemilik (User)</span>
-        {{ $merchant->user->name ?? '-' }}
     </div>
 
     <div class="item">

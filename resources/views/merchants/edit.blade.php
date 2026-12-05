@@ -4,11 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Merchant - FoodRescue</title>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f5;
-            padding: 30px;
+            padding: 30px 15px;
         }
 
         .container {
@@ -19,7 +24,9 @@
             border-radius: 10px;
         }
 
-        h1 { color: #237a45; }
+        h1 {
+            color: #237a45;
+        }
 
         label {
             display: block;
@@ -31,7 +38,6 @@
         input, textarea, select {
             width: 100%;
             padding: 10px;
-            box-sizing: border-box;
             border: 1px solid #ccc;
             border-radius: 5px;
         }
@@ -48,13 +54,19 @@
             cursor: pointer;
         }
 
-        .back { background: #666; }
-        .error { color: #c0392b; }
+        .back {
+            background: #666;
+        }
+
+        .error {
+            color: #c0392b;
+        }
     </style>
 </head>
-<body>
 
+<body>
 <div class="container">
+
     <h1>Edit Merchant</h1>
     <p>Perbarui informasi merchant FoodRescue.</p>
 
@@ -72,38 +84,66 @@
         @csrf
         @method('PUT')
 
-        <label for="user_id">ID User</label>
-        <input type="number" id="user_id" name="user_id"
-            value="{{ old('user_id', $merchant->user_id) }}" required>
+        <label for="username">Username Merchant</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            value="{{ old('username', $merchant->username) }}"
+            placeholder="Contoh: warung_bahagia"
+            maxlength="50"
+            required
+        >
 
         <label for="merchant_name">Nama Merchant</label>
-        <input type="text" id="merchant_name" name="merchant_name"
-            value="{{ old('merchant_name', $merchant->merchant_name) }}" required>
+        <input
+            type="text"
+            id="merchant_name"
+            name="merchant_name"
+            value="{{ old('merchant_name', $merchant->merchant_name) }}"
+            required
+        >
 
         <label for="address">Alamat</label>
-        <textarea id="address" name="address" rows="4" required>{{ old('address', $merchant->address) }}</textarea>
+        <textarea
+            id="address"
+            name="address"
+            rows="4"
+            required
+        >{{ old('address', $merchant->address) }}</textarea>
 
         <label for="phone">Nomor Telepon</label>
-        <input type="text" id="phone" name="phone"
-            value="{{ old('phone', $merchant->phone) }}">
+        <input
+            type="text"
+            id="phone"
+            name="phone"
+            value="{{ old('phone', $merchant->phone) }}"
+        >
 
         <label for="description">Deskripsi</label>
-        <textarea id="description" name="description" rows="3">{{ old('description', $merchant->description) }}</textarea>
+        <textarea
+            id="description"
+            name="description"
+            rows="3"
+        >{{ old('description', $merchant->description) }}</textarea>
 
         <label for="status">Status</label>
         <select id="status" name="status" required>
-            <option value="active" {{ old('status', $merchant->status) == 'active' ? 'selected' : '' }}>
+            <option value="active"
+                {{ old('status', $merchant->status) == 'active' ? 'selected' : '' }}>
                 Aktif
             </option>
-            <option value="inactive" {{ old('status', $merchant->status) == 'inactive' ? 'selected' : '' }}>
+
+            <option value="inactive"
+                {{ old('status', $merchant->status) == 'inactive' ? 'selected' : '' }}>
                 Tidak Aktif
             </option>
         </select>
 
         <button type="submit">Simpan Perubahan</button>
         <a href="{{ route('merchants.index') }}" class="back">Kembali</a>
+
     </form>
 </div>
-
 </body>
 </html>

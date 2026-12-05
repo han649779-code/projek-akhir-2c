@@ -4,75 +4,95 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah Merchant - FoodRescue</title>
-
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
-            background: #f4f6f5;
-            padding: 30px;
+            background: #f3f5f4;
+            margin: 0;
+            padding: 30px 15px;
         }
 
         .container {
-            max-width: 650px;
+            max-width: 850px;
             margin: auto;
             background: white;
-            padding: 25px;
-            border-radius: 10px;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
         }
 
         h1 {
-            color: #237a45;
+            color: #267b4c;
+            margin-top: 0;
+        }
+
+        p {
+            color: #555;
         }
 
         label {
             display: block;
-            margin-top: 15px;
-            margin-bottom: 6px;
             font-weight: bold;
+            margin: 18px 0 8px;
         }
 
         input, textarea, select {
             width: 100%;
-            padding: 10px;
-            box-sizing: border-box;
+            padding: 12px;
             border: 1px solid #ccc;
-            border-radius: 5px;
+            border-radius: 7px;
+            font-size: 15px;
         }
 
-        button, .back {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 10px 16px;
-            background: #237a45;
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 24px;
+            background: #267b4c;
             color: white;
+            padding: 13px 22px;
             border: none;
-            border-radius: 5px;
-            text-decoration: none;
+            border-radius: 7px;
             cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1c603a;
         }
 
         .back {
-            background: #666;
+            display: inline-block;
+            margin-left: 10px;
+            color: #267b4c;
+            text-decoration: none;
         }
 
         .error {
-            color: #c0392b;
-            font-size: 14px;
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 5px;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-
     <h1>Tambah Merchant</h1>
     <p>Masukkan informasi merchant FoodRescue.</p>
 
-    @if($errors->any())
-        <div class="error">
-            <strong>Periksa kembali data:</strong>
+    @if ($errors->any())
+        <div style="color: #dc2626;">
+            <strong>Periksa kembali data yang dimasukkan:</strong>
             <ul>
-                @foreach($errors->all() as $error)
+                @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
@@ -82,60 +102,68 @@
     <form action="{{ route('merchants.store') }}" method="POST">
         @csrf
 
-        <label for="user_id">ID User</label>
-        <input
-            type="number"
-            id="user_id"
-            name="user_id"
-            value="{{ old('user_id') }}"
-            required
-        >
-
-        <label for="merchant_name">Nama Merchant</label>
+        <label>Username Merchant</label>
         <input
             type="text"
-            id="merchant_name"
+            name="username"
+            value="{{ old('username') }}"
+            placeholder="Contoh: warung_bahagia"
+            required
+        >
+        <small>Username dibuat sendiri oleh pemilik dan harus unik.</small>
+        @error('username')
+            <div class="error">{{ $message }}</div>
+        @enderror
+
+        <label>Nama Merchant</label>
+        <input
+            type="text"
             name="merchant_name"
             value="{{ old('merchant_name') }}"
+            placeholder="Contoh: Warung Bahagia"
             required
         >
+        @error('merchant_name')
+            <div class="error">{{ $message }}</div>
+        @enderror
 
-        <label for="address">Alamat</label>
+        <label>Alamat</label>
         <textarea
-            id="address"
             name="address"
-            rows="4"
+            placeholder="Masukkan alamat merchant"
             required
         >{{ old('address') }}</textarea>
+        @error('address')
+            <div class="error">{{ $message }}</div>
+        @enderror
 
-        <label for="phone">Nomor Telepon</label>
+        <label>Nomor Telepon</label>
         <input
             type="text"
-            id="phone"
             name="phone"
             value="{{ old('phone') }}"
+            placeholder="Contoh: 081234567890"
         >
 
-        <label for="description">Deskripsi</label>
+        <label>Deskripsi</label>
         <textarea
-            id="description"
             name="description"
-            rows="3"
+            placeholder="Ceritakan tentang merchant"
         >{{ old('description') }}</textarea>
 
-        <label for="status">Status</label>
-        <select id="status" name="status" required>
-            <option value="active">Aktif</option>
-            <option value="inactive">Tidak Aktif</option>
+        <label>Status Merchant</label>
+        <select name="status" required>
+            <option value="active" {{ old('status', 'active') == 'active' ? 'selected' : '' }}>
+                Aktif
+            </option>
+            <option value="inactive" {{ old('status') == 'inactive' ? 'selected' : '' }}>
+                Tidak Aktif
+            </option>
         </select>
 
         <button type="submit">Simpan Merchant</button>
-
-        <a href="{{ route('merchants.index') }}" class="back">
-            Kembali
-        </a>
+        <a href="{{ route('merchants.index') }}" class="back">Kembali</a>
     </form>
-
 </div>
 
 </body>

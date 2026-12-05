@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Merchant - FoodRescue</title>
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -13,7 +14,7 @@
         }
 
         .container {
-            max-width: 1100px;
+            max-width: 1200px;
             margin: auto;
             background: white;
             padding: 25px;
@@ -55,6 +56,7 @@
             display: flex;
             gap: 6px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .edit {
@@ -77,6 +79,7 @@
         }
     </style>
 </head>
+
 <body>
 
 <div class="container">
@@ -98,6 +101,7 @@
         <thead>
             <tr>
                 <th>No</th>
+                <th>Username Merchant</th>
                 <th>Nama Merchant</th>
                 <th>Alamat</th>
                 <th>Telepon</th>
@@ -110,6 +114,7 @@
             @forelse($merchants as $merchant)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
+                    <td>{{ $merchant->username }}</td>
                     <td>{{ $merchant->merchant_name }}</td>
                     <td>{{ $merchant->address }}</td>
                     <td>{{ $merchant->phone ?? '-' }}</td>
@@ -137,7 +142,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="text-align:center;">
+                    <td colspan="7" style="text-align:center;">
                         Belum ada data merchant.
                     </td>
                 </tr>

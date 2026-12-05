@@ -9,6 +9,7 @@ class Merchant extends Model
 {
     protected $fillable = [
         'user_id',
+        'username',
         'merchant_name',
         'address',
         'phone',
@@ -16,9 +17,6 @@ class Merchant extends Model
         'status',
     ];
 
-    /**
-     * Relasi merchant dengan user.
-     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
