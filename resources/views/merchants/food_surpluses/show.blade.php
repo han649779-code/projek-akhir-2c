@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Food Surplus - FoodRescue</title>
+    <title>Detail Makanan - FoodRescue</title>
 
     <style>
         * {
@@ -14,65 +14,139 @@
         }
 
         body {
-            background: #f4f7f2;
-            color: #333;
+            background: #f4f7f5;
+            color: #26352b;
+            padding: 30px 16px;
         }
 
         .container {
-            width: 90%;
-            max-width: 700px;
-            margin: 40px auto;
+            max-width: 720px;
+            margin: auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #237a45;
+            text-decoration: none;
+            font-weight: bold;
         }
 
         .card {
             background: white;
             padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
         }
 
         h1 {
-            color: #2e7d32;
-            margin-bottom: 25px;
+            color: #237a45;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #77847b;
+            margin-bottom: 28px;
+            line-height: 1.5;
         }
 
         .detail {
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
 
         .detail label {
             display: block;
-            color: #777;
-            font-size: 14px;
-            margin-bottom: 6px;
+            color: #849087;
+            font-size: 13px;
+            margin-bottom: 7px;
         }
 
         .detail p {
             font-size: 16px;
             font-weight: bold;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
         }
 
         .badge {
             display: inline-block;
             padding: 7px 12px;
             border-radius: 20px;
-            font-size: 13px;
+            font-size: 12px;
+            font-weight: bold;
             text-transform: capitalize;
         }
 
         .available {
-            background: #d4edda;
-            color: #155724;
+            background: #e1f3e6;
+            color: #237a45;
         }
 
         .claimed {
-            background: #fff3cd;
-            color: #856404;
+            background: #fff1cf;
+            color: #916400;
         }
 
         .expired {
-            background: #f8d7da;
-            color: #721c24;
+            background: #fde4e4;
+            color: #b83232;
+        }
+
+        .claim-section {
+            margin-top: 30px;
+            padding: 22px;
+            border-radius: 12px;
+            background: #f2f8f3;
+            border: 1px solid #e0eee3;
+        }
+
+        .claim-section h2 {
+            color: #237a45;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .claim-section p {
+            color: #68766c;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #dce5de;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #237a45;
+        }
+
+        .error {
+            color: #c62828;
+            font-size: 13px;
+            margin-top: 6px;
         }
 
         .actions {
@@ -84,59 +158,96 @@
 
         .btn {
             display: inline-block;
-            padding: 11px 18px;
-            border-radius: 6px;
-            text-decoration: none;
+            padding: 12px 17px;
             border: none;
+            border-radius: 8px;
+            text-decoration: none;
             cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
         }
 
         .btn-back {
-            background: #e0e0e0;
-            color: #333;
+            background: #edf1ee;
+            color: #435148;
+        }
+
+        .btn-claim {
+            width: 100%;
+            background: #237a45;
+            color: white;
         }
 
         .btn-edit {
-            background: #f9a825;
-            color: #222;
+            background: #fff0ce;
+            color: #805800;
         }
 
         .btn-delete {
-            background: #d32f2f;
-            color: white;
+            background: #fde5e5;
+            color: #bd3030;
+        }
+
+        .notice {
+            margin-top: 20px;
+            padding: 14px;
+            background: #fff4dc;
+            color: #805800;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 22px 17px;
+            }
+
+            .claim-section {
+                padding: 18px 14px;
+            }
+
+            .actions > * {
+                flex: 1;
+            }
         }
     </style>
 </head>
+
 <body>
 
 <div class="container">
+
+    <a href="{{ route('food-surpluses.index') }}" class="back-link">
+        ← Kembali ke Food Surplus
+    </a>
+
     <div class="card">
 
-        <h1>Detail Food Surplus</h1>
+        <h1>{{ $foodSurplus->food_name }}</h1>
+        <p class="subtitle">Informasi makanan surplus dari FoodRescue.</p>
 
         <div class="detail">
-            <label>Nama Makanan</label>
-            <p>{{ $foodSurplus->food_name }}</p>
-        </div>
-
-        <div class="detail">
-            <label>Merchant</label>
+            <label>Nama Toko</label>
             <p>{{ $foodSurplus->merchant->merchant_name ?? '-' }}</p>
         </div>
 
         <div class="detail">
             <label>Deskripsi</label>
-            <p>{{ $foodSurplus->description ?? '-' }}</p>
+            <p>{{ $foodSurplus->description ?: '-' }}</p>
         </div>
 
         <div class="detail">
-            <label>Jumlah</label>
-            <p>{{ $foodSurplus->quantity }}</p>
+            <label>Jumlah Tersedia</label>
+            <p>{{ $foodSurplus->quantity }} porsi</p>
         </div>
 
         <div class="detail">
             <label>Tanggal Kedaluwarsa</label>
-            <p>{{ $foodSurplus->expired_at->format('d-m-Y H:i') }}</p>
+            <p>
+                {{ $foodSurplus->expired_at ? $foodSurplus->expired_at->format('d-m-Y H:i') : '-' }}
+            </p>
         </div>
 
         <div class="detail">
@@ -146,25 +257,100 @@
             </span>
         </div>
 
+        @if(
+            $foodSurplus->status === 'available' &&
+            $foodSurplus->expired_at &&
+            $foodSurplus->expired_at->isFuture() &&
+            $foodSurplus->quantity > 0
+        )
+            <div class="claim-section">
+                <h2>Ajukan Claim</h2>
+                <p>
+                    Isi jumlah porsi yang ingin kamu klaim.
+                    Pengajuan akan dikirim kepada pemilik toko untuk ditinjau.
+                </p>
+
+                <form action="{{ route('claims.store') }}" method="POST">
+                    @csrf
+
+                    <input
+                        type="hidden"
+                        name="food_surplus_id"
+                        value="{{ $foodSurplus->id }}"
+                    >
+
+                    <div class="form-group">
+                        <label for="quantity">Jumlah Porsi</label>
+
+                        <input
+                            type="number"
+                            id="quantity"
+                            name="quantity"
+                            min="1"
+                            max="{{ $foodSurplus->quantity }}"
+                            value="{{ old('quantity', 1) }}"
+                            required
+                        >
+
+                        @error('quantity')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Catatan (opsional)</label>
+
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            placeholder="Contoh: Saya akan mengambil makanan sore ini."
+                        >{{ old('notes') }}</textarea>
+
+                        @error('notes')
+                            <div class="error">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    @error('food_surplus_id')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
+
+                    <button type="submit" class="btn btn-claim">
+                        Kirim Pengajuan Claim
+                    </button>
+                </form>
+            </div>
+        @else
+            <div class="notice">
+                Makanan ini sudah tidak tersedia untuk pengajuan claim.
+            </div>
+        @endif
+
         <div class="actions">
             <a href="{{ route('food-surpluses.index') }}" class="btn btn-back">
                 Kembali
             </a>
 
-            <a href="{{ route('food-surpluses.edit', $foodSurplus->id) }}" class="btn btn-edit">
-                Edit
-            </a>
+            @if(
+                $foodSurplus->merchant &&
+                (int) $foodSurplus->merchant->user_id === (int) auth()->id()
+            )
+                <a href="{{ route('food-surpluses.edit', $foodSurplus->id) }}"
+                   class="btn btn-edit">
+                    Edit
+                </a>
 
-            <form action="{{ route('food-surpluses.destroy', $foodSurplus->id) }}"
-                  method="POST"
-                  onsubmit="return confirm('Yakin ingin menghapus data ini?')">
-                @csrf
-                @method('DELETE')
+                <form action="{{ route('food-surpluses.destroy', $foodSurplus->id) }}"
+                      method="POST"
+                      onsubmit="return confirm('Yakin ingin menghapus makanan ini?')">
+                    @csrf
+                    @method('DELETE')
 
-                <button type="submit" class="btn btn-delete">
-                    Hapus
-                </button>
-            </form>
+                    <button type="submit" class="btn btn-delete">
+                        Hapus
+                    </button>
+                </form>
+            @endif
         </div>
 
     </div>

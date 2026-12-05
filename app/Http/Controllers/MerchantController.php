@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Merchant;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class MerchantController extends Controller
@@ -31,10 +32,13 @@ class MerchantController extends Controller
             'status' => 'required|in:active,inactive',
         ]);
 
+        // Hubungkan toko dengan akun yang sedang login.
+        $validated['user_id'] = Auth::id();
+
         Merchant::create($validated);
 
         return redirect()->route('merchants.index')
-            ->with('success', 'Merchant berhasil ditambahkan.');
+            ->with('success', 'Toko berhasil dibuat!');
     }
 
     public function show(Merchant $merchant)
@@ -44,11 +48,17 @@ class MerchantController extends Controller
 
     public function edit(Merchant $merchant)
     {
+        // Hanya pemilik toko yang boleh mengedit.
+        abort_unless((int) $merchant->user_id === (int) Auth::id(), 403);
+
         return view('merchants.edit', compact('merchant'));
     }
 
     public function update(Request $request, Merchant $merchant)
     {
+        // Pastikan toko milik akun yang sedang login.
+        abort_unless((int) $merchant->user_id === (int) Auth::id(), 403);
+
         $validated = $request->validate([
             'username' => [
                 'required',
@@ -72,6 +82,9 @@ class MerchantController extends Controller
 
     public function destroy(Merchant $merchant)
     {
+        // Hanya pemilik toko yang boleh menghapus.
+        abort_unless((int) $merchant->user_id === (int) Auth::id(), 403);
+
         $merchant->delete();
 
         return redirect()->route('merchants.index')

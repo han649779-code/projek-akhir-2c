@@ -14,12 +14,12 @@
         }
 
         body {
-            background: #f4f7f2;
-            color: #333;
+            background: #f4f7f5;
+            color: #26352b;
         }
 
         .container {
-            width: 90%;
+            width: 92%;
             max-width: 1200px;
             margin: 40px auto;
         }
@@ -28,134 +28,180 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
+            gap: 18px;
             flex-wrap: wrap;
-            gap: 15px;
+            margin-bottom: 28px;
         }
 
         .header h1 {
-            color: #2e7d32;
-            font-size: 28px;
+            color: #237a45;
+            font-size: 29px;
         }
 
         .header p {
             margin-top: 8px;
-            color: #777;
+            color: #77847b;
+            line-height: 1.5;
         }
 
         .btn {
             display: inline-block;
-            padding: 11px 18px;
-            background: #2e7d32;
-            color: white;
-            text-decoration: none;
+            padding: 11px 17px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
             cursor: pointer;
+            text-align: center;
         }
 
-        .btn:hover {
-            background: #256628;
+        .btn-add {
+            background: #237a45;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #195e34;
         }
 
         .alert {
-            padding: 14px;
-            background: #d4edda;
-            color: #155724;
-            border-radius: 6px;
+            padding: 14px 17px;
+            background: #e1f3e6;
+            color: #237a45;
+            border-radius: 9px;
             margin-bottom: 20px;
         }
 
         .table-wrapper {
             background: white;
-            border-radius: 10px;
+            border-radius: 13px;
             overflow-x: auto;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 18px rgba(0,0,0,0.04);
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
+            min-width: 850px;
         }
 
         th, td {
-            padding: 15px;
+            padding: 16px;
             text-align: left;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #edf0ed;
+            font-size: 14px;
         }
 
         th {
-            background: #e8f5e9;
-            color: #2e7d32;
+            background: #e8f4ec;
+            color: #237a45;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #fafcfb;
         }
 
         .badge {
             display: inline-block;
-            padding: 6px 10px;
+            padding: 6px 11px;
             border-radius: 20px;
             font-size: 12px;
+            font-weight: bold;
             text-transform: capitalize;
         }
 
         .available {
-            background: #d4edda;
-            color: #155724;
+            background: #e1f3e6;
+            color: #237a45;
         }
 
         .claimed {
-            background: #fff3cd;
-            color: #856404;
+            background: #fff1cf;
+            color: #916400;
         }
 
         .expired {
-            background: #f8d7da;
-            color: #721c24;
+            background: #fde4e4;
+            color: #b83232;
         }
 
         .actions {
             display: flex;
-            gap: 6px;
+            gap: 7px;
+            align-items: center;
             flex-wrap: wrap;
         }
 
         .btn-detail {
-            background: #1976d2;
+            background: #e5efff;
+            color: #2361a5;
         }
 
         .btn-edit {
-            background: #f9a825;
-            color: #222;
+            background: #fff0ce;
+            color: #805800;
         }
 
         .btn-delete {
-            background: #d32f2f;
+            background: #fde5e5;
+            color: #bd3030;
+        }
+
+        .btn-detail:hover {
+            background: #d2e4ff;
+        }
+
+        .btn-edit:hover {
+            background: #ffe5a5;
+        }
+
+        .btn-delete:hover {
+            background: #ffd1d1;
         }
 
         .empty {
             text-align: center;
-            padding: 40px;
-            color: #777;
+            padding: 45px 20px;
+            color: #849087;
+        }
+
+        .empty strong {
+            display: block;
+            color: #44544a;
+            margin-bottom: 8px;
+            font-size: 16px;
         }
 
         .pagination {
-            margin-top: 20px;
+            margin-top: 22px;
         }
 
-        @media (max-width: 768px) {
+        .owner-label {
+            display: inline-block;
+            margin-top: 5px;
+            color: #237a45;
+            font-size: 11px;
+        }
+
+        @media (max-width: 600px) {
             .container {
-                width: 95%;
+                width: 94%;
+                margin: 25px auto;
             }
 
             .header h1 {
-                font-size: 22px;
+                font-size: 24px;
             }
 
-            th, td {
-                padding: 10px;
+            .btn-add {
+                width: 100%;
             }
         }
     </style>
 </head>
+
 <body>
 
 <div class="container">
@@ -163,10 +209,12 @@
     <div class="header">
         <div>
             <h1>Food Surplus</h1>
-            <p>Kelola data makanan berlebih yang masih layak konsumsi.</p>
+            <p>
+                Temukan dan kelola makanan berlebih yang masih layak konsumsi.
+            </p>
         </div>
 
-        <a href="{{ route('food-surpluses.create') }}" class="btn">
+        <a href="{{ route('food-surpluses.create') }}" class="btn btn-add">
             + Tambah Food Surplus
         </a>
     </div>
@@ -177,13 +225,19 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="alert">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="table-wrapper">
         <table>
             <thead>
                 <tr>
-                    <th>No</th>
+                    <th>No.</th>
                     <th>Nama Makanan</th>
-                    <th>Merchant</th>
+                    <th>Nama Toko</th>
                     <th>Jumlah</th>
                     <th>Kedaluwarsa</th>
                     <th>Status</th>
@@ -194,15 +248,27 @@
             <tbody>
                 @forelse($foodSurpluses as $food)
                     <tr>
-                        <td>{{ $foodSurpluses->firstItem() + $loop->index }}</td>
+                        <td>
+                            {{ $foodSurpluses->firstItem() + $loop->index }}
+                        </td>
 
-                        <td>{{ $food->food_name }}</td>
+                        <td>
+                            <strong>{{ $food->food_name }}</strong>
+                        </td>
 
-                        <td>{{ $food->merchant->merchant_name ?? '-' }}</td>
+                        <td>
+                            {{ $food->merchant->merchant_name ?? 'Toko tidak tersedia' }}
 
-                        <td>{{ $food->quantity }}</td>
+                            @if($food->merchant && (int) $food->merchant->user_id === (int) auth()->id())
+                                <div class="owner-label">Toko Saya</div>
+                            @endif
+                        </td>
 
-                        <td>{{ $food->expired_at->format('d-m-Y H:i') }}</td>
+                        <td>{{ $food->quantity }} porsi</td>
+
+                        <td>
+                            {{ $food->expired_at ? $food->expired_at->format('d-m-Y H:i') : '-' }}
+                        </td>
 
                         <td>
                             <span class="badge {{ $food->status }}">
@@ -212,26 +278,32 @@
 
                         <td>
                             <div class="actions">
+
                                 <a href="{{ route('food-surpluses.show', $food->id) }}"
                                    class="btn btn-detail">
                                     Detail
                                 </a>
 
-                                <a href="{{ route('food-surpluses.edit', $food->id) }}"
-                                   class="btn btn-edit">
-                                    Edit
-                                </a>
+                                @if($food->merchant && (int) $food->merchant->user_id === (int) auth()->id())
 
-                                <form action="{{ route('food-surpluses.destroy', $food->id) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Yakin ingin menghapus data ini?')">
-                                    @csrf
-                                    @method('DELETE')
+                                    <a href="{{ route('food-surpluses.edit', $food->id) }}"
+                                       class="btn btn-edit">
+                                        Edit
+                                    </a>
 
-                                    <button type="submit" class="btn btn-delete">
-                                        Hapus
-                                    </button>
-                                </form>
+                                    <form action="{{ route('food-surpluses.destroy', $food->id) }}"
+                                          method="POST"
+                                          onsubmit="return confirm('Yakin ingin menghapus makanan ini?')">
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit" class="btn btn-delete">
+                                            Hapus
+                                        </button>
+                                    </form>
+
+                                @endif
+
                             </div>
                         </td>
                     </tr>
@@ -239,7 +311,8 @@
                 @empty
                     <tr>
                         <td colspan="7" class="empty">
-                            Belum ada data Food Surplus.
+                            <strong>Belum Ada Food Surplus</strong>
+                            Makanan yang ditambahkan akan muncul di sini.
                         </td>
                     </tr>
                 @endforelse

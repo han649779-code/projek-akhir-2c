@@ -64,6 +64,11 @@
             min-height: 100px;
         }
 
+        input[readonly] {
+            background: #f1f3f1;
+            color: #666;
+        }
+
         .error {
             color: #d32f2f;
             font-size: 13px;
@@ -99,6 +104,14 @@
             .card {
                 padding: 20px;
             }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .actions .btn {
+                text-align: center;
+            }
         }
     </style>
 </head>
@@ -115,22 +128,12 @@
             @method('PUT')
 
             <div class="form-group">
-                <label for="merchant_id">Merchant</label>
+                <label for="merchant_name">Toko</label>
 
-                <select name="merchant_id" id="merchant_id" required>
-                    <option value="">-- Pilih Merchant --</option>
-
-                    @foreach($merchants as $merchant)
-                        <option value="{{ $merchant->id }}"
-                            {{ old('merchant_id', $foodSurplus->merchant_id) == $merchant->id ? 'selected' : '' }}>
-                            {{ $merchant->merchant_name }}
-                        </option>
-                    @endforeach
-                </select>
-
-                @error('merchant_id')
-                    <div class="error">{{ $message }}</div>
-                @enderror
+                <input type="text"
+                       id="merchant_name"
+                       value="{{ $foodSurplus->merchant->merchant_name }}"
+                       readonly>
             </div>
 
             <div class="form-group">
