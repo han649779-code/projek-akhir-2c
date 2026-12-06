@@ -11,9 +11,6 @@ use Illuminate\Validation\ValidationException;
 
 class ClaimController extends Controller
 {
-    /**
-     * Menampilkan klaim milik pembeli atau klaim untuk toko miliknya.
-     */
     public function index()
     {
         $userId = Auth::id();
@@ -31,24 +28,22 @@ class ClaimController extends Controller
         return view('claims.index', compact('claims'));
     }
 
-    /**
-     * Form pengajuan klaim.
-     */
     public function create()
     {
         $foodSurpluses = FoodSurplus::with('merchant')
             ->where('status', 'available')
             ->where('expired_at', '>', now())
             ->where('quantity', '>', 0)
+            ->whereHas('merchant', function ($query) {
+                $query->where('user_id', '!=', Auth::id())
+                    ->orWhereNull('user_id');
+            })
             ->orderBy('food_name')
             ->get();
 
         return view('claims.create', compact('foodSurpluses'));
     }
 
-    /**
-     * Menyimpan klaim atas nama akun yang sedang login.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -57,41 +52,50 @@ class ClaimController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        $foodSurplus = FoodSurplus::findOrFail(
-            $validated['food_surplus_id']
-        );
+        DB::transaction(function () use ($validated) {
+            $foodSurplus = FoodSurplus::with('merchant')
+                ->whereKey($validated['food_surplus_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if (
-            $foodSurplus->status !== 'available' ||
-            $foodSurplus->expired_at <= now()
-        ) {
-            throw ValidationException::withMessages([
-                'food_surplus_id' => 'Makanan sudah tidak tersedia atau kedaluwarsa.',
+            if (
+                !$foodSurplus->merchant ||
+                (int) $foodSurplus->merchant->user_id === (int) Auth::id()
+            ) {
+                throw ValidationException::withMessages([
+                    'food_surplus_id' => 'Kamu tidak dapat mengklaim makanan dari toko milik sendiri.',
+                ]);
+            }
+
+            if (
+                $foodSurplus->status !== 'available' ||
+                $foodSurplus->expired_at <= now()
+            ) {
+                throw ValidationException::withMessages([
+                    'food_surplus_id' => 'Makanan sudah tidak tersedia atau kedaluwarsa.',
+                ]);
+            }
+
+            if ($validated['quantity'] > $foodSurplus->quantity) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Jumlah klaim melebihi stok yang tersedia.',
+                ]);
+            }
+
+            Claim::create([
+                'user_id' => Auth::id(),
+                'food_surplus_id' => $foodSurplus->id,
+                'quantity' => $validated['quantity'],
+                'status' => 'pending',
+                'notes' => $validated['notes'] ?? null,
             ]);
-        }
-
-        if ($validated['quantity'] > $foodSurplus->quantity) {
-            throw ValidationException::withMessages([
-                'quantity' => 'Jumlah klaim melebihi stok yang tersedia.',
-            ]);
-        }
-
-        Claim::create([
-            'user_id' => Auth::id(),
-            'food_surplus_id' => $validated['food_surplus_id'],
-            'quantity' => $validated['quantity'],
-            'status' => 'pending',
-            'notes' => $validated['notes'] ?? null,
-        ]);
+        });
 
         return redirect()
             ->route('claims.index')
             ->with('success', 'Pengajuan klaim berhasil dibuat.');
     }
 
-    /**
-     * Menampilkan detail klaim untuk pembeli atau pemilik toko terkait.
-     */
     public function show(Claim $claim)
     {
         $claim->load(['user', 'foodSurplus.merchant']);
@@ -107,15 +111,9 @@ class ClaimController extends Controller
         return view('claims.show', compact('claim'));
     }
 
-    /**
-     * Form edit hanya untuk pembuat klaim yang masih pending.
-     */
     public function edit(Claim $claim)
     {
-        abort_unless(
-            (int) $claim->user_id === (int) Auth::id(),
-            403
-        );
+        abort_unless((int) $claim->user_id === (int) Auth::id(), 403);
 
         if ($claim->status !== 'pending') {
             return redirect()
@@ -131,21 +129,19 @@ class ClaimController extends Controller
                         ->where('quantity', '>', 0);
                 })->orWhere('id', $claim->food_surplus_id);
             })
+            ->whereHas('merchant', function ($query) {
+                $query->where('user_id', '!=', Auth::id())
+                    ->orWhereNull('user_id');
+            })
             ->orderBy('food_name')
             ->get();
 
         return view('claims.edit', compact('claim', 'foodSurpluses'));
     }
 
-    /**
-     * Memperbarui klaim milik pembuatnya sendiri.
-     */
     public function update(Request $request, Claim $claim)
     {
-        abort_unless(
-            (int) $claim->user_id === (int) Auth::id(),
-            403
-        );
+        abort_unless((int) $claim->user_id === (int) Auth::id(), 403);
 
         if ($claim->status !== 'pending') {
             return redirect()
@@ -159,45 +155,59 @@ class ClaimController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        $foodSurplus = FoodSurplus::findOrFail(
-            $validated['food_surplus_id']
-        );
+        DB::transaction(function () use ($validated, $claim) {
+            $lockedClaim = Claim::whereKey($claim->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if (
-            $foodSurplus->status !== 'available' ||
-            $foodSurplus->expired_at <= now()
-        ) {
-            throw ValidationException::withMessages([
-                'food_surplus_id' => 'Makanan sudah tidak tersedia atau kedaluwarsa.',
+            if (
+                $lockedClaim->status !== 'pending' ||
+                (int) $lockedClaim->user_id !== (int) Auth::id()
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => 'Klaim tidak dapat diperbarui.',
+                ]);
+            }
+
+            $foodSurplus = FoodSurplus::with('merchant')
+                ->whereKey($validated['food_surplus_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (
+                !$foodSurplus->merchant ||
+                (int) $foodSurplus->merchant->user_id === (int) Auth::id()
+            ) {
+                throw ValidationException::withMessages([
+                    'food_surplus_id' => 'Kamu tidak dapat mengklaim makanan dari toko milik sendiri.',
+                ]);
+            }
+
+            if (
+                $foodSurplus->status !== 'available' ||
+                $foodSurplus->expired_at <= now() ||
+                $foodSurplus->quantity < $validated['quantity']
+            ) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Makanan tidak tersedia atau stok tidak mencukupi.',
+                ]);
+            }
+
+            $lockedClaim->update([
+                'food_surplus_id' => $foodSurplus->id,
+                'quantity' => $validated['quantity'],
+                'notes' => $validated['notes'] ?? null,
             ]);
-        }
-
-        if ($validated['quantity'] > $foodSurplus->quantity) {
-            throw ValidationException::withMessages([
-                'quantity' => 'Jumlah klaim melebihi stok yang tersedia.',
-            ]);
-        }
-
-        $claim->update([
-            'food_surplus_id' => $validated['food_surplus_id'],
-            'quantity' => $validated['quantity'],
-            'notes' => $validated['notes'] ?? null,
-        ]);
+        });
 
         return redirect()
             ->route('claims.index')
             ->with('success', 'Data klaim berhasil diperbarui.');
     }
 
-    /**
-     * Menghapus klaim milik pembuatnya sendiri.
-     */
     public function destroy(Claim $claim)
     {
-        abort_unless(
-            (int) $claim->user_id === (int) Auth::id(),
-            403
-        );
+        abort_unless((int) $claim->user_id === (int) Auth::id(), 403);
 
         if (in_array($claim->status, ['approved', 'completed'])) {
             return redirect()
@@ -212,10 +222,6 @@ class ClaimController extends Controller
             ->with('success', 'Data klaim berhasil dihapus.');
     }
 
-    /**
-     * Pemilik toko menyetujui/menolak klaim.
-     * Klaim approved dapat diubah menjadi completed.
-     */
     public function updateStatus(Request $request, Claim $claim)
     {
         $validated = $request->validate([
@@ -247,7 +253,7 @@ class ClaimController extends Controller
                 $lockedClaim->status === 'approved' &&
                 $validated['status'] === 'completed'
             ) {
-                // Perubahan status approved menjadi completed diperbolehkan.
+                // Klaim approved boleh diselesaikan.
             } else {
                 throw ValidationException::withMessages([
                     'status' => 'Perubahan status klaim tidak diperbolehkan.',
