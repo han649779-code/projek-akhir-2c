@@ -13,6 +13,7 @@ class FoodSurplus extends Model
     protected $fillable = [
         'merchant_id',
         'food_name',
+        'image',
         'description',
         'quantity',
         'expired_at',

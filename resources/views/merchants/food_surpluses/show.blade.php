@@ -228,6 +228,14 @@
         <h1>{{ $foodSurplus->food_name }}</h1>
         <p class="subtitle">Informasi makanan surplus dari FoodRescue.</p>
 
+        @if($foodSurplus->image)
+            <div style="margin-bottom: 22px;">
+                <img src="{{ asset('storage/' . $foodSurplus->image) }}"
+                     alt="{{ $foodSurplus->food_name }}"
+                     style="width: 100%; max-height: 320px; object-fit: cover; border-radius: 10px; border: 1px solid #e0eee3;">
+            </div>
+        @endif
+
         <div class="detail">
             <label>Nama Toko</label>
             <p>{{ $foodSurplus->merchant->merchant_name ?? '-' }}</p>

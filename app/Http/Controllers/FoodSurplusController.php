@@ -6,15 +6,35 @@ use App\Models\FoodSurplus;
 use App\Models\Merchant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class FoodSurplusController extends Controller
 {
-    // Menampilkan semua makanan untuk semua pengguna.
-    public function index()
+    // Menampilkan semua makanan + pencarian, filter status, dan urutkan kedaluwarsa.
+    public function index(Request $request)
     {
-        $foodSurpluses = FoodSurplus::with('merchant')
-            ->latest()
-            ->paginate(10);
+        $query = FoodSurplus::with('merchant');
+
+        // Pencarian berdasarkan nama makanan
+        if ($request->filled('search')) {
+            $query->where('food_name', 'like', '%' . $request->search . '%');
+        }
+
+        // Filter berdasarkan status makanan
+        if ($request->filled('status') && in_array($request->status, ['available', 'claimed', 'expired'])) {
+            $query->where('status', $request->status);
+        }
+
+        // Pengurutan berdasarkan tanggal kedaluwarsa atau terbaru
+        if ($request->sort_expired === 'asc') {
+            $query->orderBy('expired_at', 'asc');
+        } elseif ($request->sort_expired === 'desc') {
+            $query->orderBy('expired_at', 'desc');
+        } else {
+            $query->latest();
+        }
+
+        $foodSurpluses = $query->paginate(10)->withQueryString();
 
         return view('merchants.food_surpluses.index', compact('foodSurpluses'));
     }
@@ -35,12 +55,13 @@ class FoodSurplusController extends Controller
         return view('merchants.food_surpluses.create', compact('merchants'));
     }
 
-    // Menyimpan makanan.
+    // Menyimpan makanan + foto.
     public function store(Request $request)
     {
         $validated = $request->validate([
             'merchant_id' => 'required|integer|exists:merchants,id',
             'food_name' => 'required|string|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'description' => 'nullable|string',
             'quantity' => 'required|integer|min:1',
             'expired_at' => 'required|date|after:now',
@@ -54,6 +75,10 @@ class FoodSurplusController extends Controller
             ->firstOrFail();
 
         $validated['merchant_id'] = $merchant->id;
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('food-surpluses', 'public');
+        }
 
         FoodSurplus::create($validated);
 
@@ -84,7 +109,7 @@ class FoodSurplusController extends Controller
         return view('merchants.food_surpluses.edit', compact('foodSurplus'));
     }
 
-    // Memperbarui makanan.
+    // Memperbarui makanan + kelola foto lama/baru.
     public function update(Request $request, FoodSurplus $foodSurplus)
     {
         abort_unless(
@@ -95,11 +120,24 @@ class FoodSurplusController extends Controller
 
         $validated = $request->validate([
             'food_name' => 'required|string|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'description' => 'nullable|string',
             'quantity' => 'required|integer|min:1',
             'expired_at' => 'required|date',
             'status' => 'required|in:available,claimed,expired',
         ]);
+
+        if ($request->hasFile('image')) {
+            // Simpan foto baru terlebih dahulu
+            $newImagePath = $request->file('image')->store('food-surpluses', 'public');
+
+            // Hapus foto lama jika ada
+            if ($foodSurplus->image && Storage::disk('public')->exists($foodSurplus->image)) {
+                Storage::disk('public')->delete($foodSurplus->image);
+            }
+
+            $validated['image'] = $newImagePath;
+        }
 
         $foodSurplus->update($validated);
 
@@ -108,7 +146,7 @@ class FoodSurplusController extends Controller
             ->with('success', 'Food surplus berhasil diperbarui.');
     }
 
-    // Menghapus makanan.
+    // Menghapus makanan + file foto di storage.
     public function destroy(FoodSurplus $foodSurplus)
     {
         abort_unless(
@@ -116,6 +154,10 @@ class FoodSurplusController extends Controller
             (int) $foodSurplus->merchant->user_id === (int) Auth::id(),
             403
         );
+
+        if ($foodSurplus->image && Storage::disk('public')->exists($foodSurplus->image)) {
+            Storage::disk('public')->delete($foodSurplus->image);
+        }
 
         $foodSurplus->delete();
 

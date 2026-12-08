@@ -63,12 +63,67 @@
 
         .btn-add:hover { background: #195e34; }
 
+        .btn-reset {
+            background: #edf1ee;
+            color: #435148;
+        }
+
+        .btn-reset:hover { background: #dfe7e1; }
+
         .alert {
             padding: 14px 17px;
             background: #e1f3e6;
             color: #237a45;
             border-radius: 9px;
             margin-bottom: 20px;
+        }
+
+        .filter-bar {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            padding: 10px 12px;
+            border: 1px solid #dce5de;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #fff;
+        }
+
+        .filter-bar input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .food-thumb {
+            width: 64px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 7px;
+            border: 1px solid #e0e8e2;
+            display: block;
+        }
+
+        .no-thumb {
+            width: 64px;
+            height: 48px;
+            border-radius: 7px;
+            background: #eef3ef;
+            color: #849087;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
         }
 
         .table-wrapper {
@@ -81,7 +136,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 850px;
+            min-width: 900px;
         }
 
         th, td {
@@ -218,11 +273,40 @@
         </div>
     @endif
 
+    <form action="{{ route('food-surpluses.index') }}" method="GET" class="filter-bar">
+        <input
+            type="text"
+            name="search"
+            value="{{ request('search') }}"
+            placeholder="Cari nama makanan..."
+        >
+
+        <select name="status">
+            <option value="">Semua Status</option>
+            <option value="available" {{ request('status') == 'available' ? 'selected' : '' }}>Available</option>
+            <option value="claimed" {{ request('status') == 'claimed' ? 'selected' : '' }}>Claimed</option>
+            <option value="expired" {{ request('status') == 'expired' ? 'selected' : '' }}>Expired</option>
+        </select>
+
+        <select name="sort_expired">
+            <option value="">Urutkan: Terbaru</option>
+            <option value="asc" {{ request('sort_expired') == 'asc' ? 'selected' : '' }}>Kedaluwarsa Terdekat</option>
+            <option value="desc" {{ request('sort_expired') == 'desc' ? 'selected' : '' }}>Kedaluwarsa Terlama</option>
+        </select>
+
+        <button type="submit" class="btn btn-add">Filter</button>
+
+        @if(request()->hasAny(['search', 'status', 'sort_expired']))
+            <a href="{{ route('food-surpluses.index') }}" class="btn btn-reset">Reset</a>
+        @endif
+    </form>
+
     <div class="table-wrapper">
         <table>
             <thead>
                 <tr>
                     <th>No.</th>
+                    <th>Foto</th>
                     <th>Nama Makanan</th>
                     <th>Nama Toko</th>
                     <th>Jumlah</th>
@@ -237,6 +321,14 @@
                     <tr>
                         <td>
                             {{ $foodSurpluses->firstItem() + $loop->index }}
+                        </td>
+
+                        <td>
+                            @if($food->image)
+                                <img src="{{ asset('storage/' . $food->image) }}" alt="{{ $food->food_name }}" class="food-thumb">
+                            @else
+                                <div class="no-thumb">No Foto</div>
+                            @endif
                         </td>
 
                         <td>
@@ -302,7 +394,7 @@
 
                 @empty
                     <tr>
-                        <td colspan="7" class="empty">
+                        <td colspan="8" class="empty">
                             <strong>Belum Ada Food Surplus</strong>
                             Makanan yang ditambahkan akan muncul di sini.
                         </td>

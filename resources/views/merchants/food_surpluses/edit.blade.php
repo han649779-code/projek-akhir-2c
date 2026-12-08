@@ -123,7 +123,7 @@
         <h1>Edit Food Surplus</h1>
         <p class="subtitle">Perbarui informasi makanan yang tersedia.</p>
 
-        <form action="{{ route('food-surpluses.update', $foodSurplus->id) }}" method="POST">
+        <form action="{{ route('food-surpluses.update', $foodSurplus->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -146,6 +146,35 @@
                        required>
 
                 @error('food_name')
+                    <div class="error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="image">Foto Makanan</label>
+
+                @if($foodSurplus->image)
+                    <div style="margin-bottom: 10px;">
+                        <img src="{{ asset('storage/' . $foodSurplus->image) }}"
+                             alt="{{ $foodSurplus->food_name }}"
+                             style="width: 140px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd;">
+                        <div style="font-size: 12px; color: #777; margin-top: 4px;">
+                            Foto saat ini (biarkan kosong jika tidak ingin mengganti foto)
+                        </div>
+                    </div>
+                @endif
+
+                <input
+                    type="file"
+                    name="image"
+                    id="image"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+                <small style="color: #777; display: block; margin-top: 4px;">
+                    Format: JPG, JPEG, PNG, WEBP. Maksimal 2MB.
+                </small>
+
+                @error('image')
                     <div class="error">{{ $message }}</div>
                 @enderror
             </div>
