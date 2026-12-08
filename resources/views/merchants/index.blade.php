@@ -6,9 +6,7 @@
     <title>Data Merchant - FoodRescue</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             font-family: Arial, sans-serif;
@@ -27,9 +25,7 @@
             box-shadow: 0 3px 12px rgba(0,0,0,0.05);
         }
 
-        h1 {
-            color: #237a45;
-        }
+        h1 { color: #237a45; }
 
         .btn {
             display: inline-block;
@@ -43,25 +39,12 @@
             font-size: 14px;
         }
 
-        .btn:hover {
-            opacity: 0.85;
-        }
-
-        .edit {
-            background: #d99b20;
-        }
-
-        .delete {
-            background: #c0392b;
-        }
-
-        .detail {
-            background: #2878b5;
-        }
-
-        .back {
-            background: #555;
-        }
+        .btn:hover { opacity: 0.85; }
+        .edit { background: #d99b20; }
+        .delete { background: #c0392b; }
+        .detail { background: #2878b5; }
+        .back { background: #555; }
+        .login { background: #237a45; }
 
         .action {
             display: flex;
@@ -70,9 +53,7 @@
             flex-wrap: wrap;
         }
 
-        .action form {
-            margin: 0;
-        }
+        .action form { margin: 0; }
 
         .message {
             padding: 12px;
@@ -100,9 +81,7 @@
             text-align: left;
         }
 
-        th {
-            background: #e8f4ec;
-        }
+        th { background: #e8f4ec; }
 
         .owner-label {
             display: inline-block;
@@ -119,13 +98,8 @@
         }
 
         @media (max-width: 600px) {
-            body {
-                padding: 12px;
-            }
-
-            .container {
-                padding: 16px;
-            }
+            body { padding: 12px; }
+            .container { padding: 16px; }
         }
     </style>
 </head>
@@ -141,13 +115,25 @@
         Kembali ke Dashboard
     </a>
 
-    <a href="{{ route('merchants.create') }}" class="btn">
-        + Buka Toko
-    </a>
+    @auth
+        <a href="{{ route('merchants.create') }}" class="btn">
+            + Buka Toko
+        </a>
+    @else
+        <a href="{{ route('login') }}" class="btn login">
+            Login untuk Buka Toko
+        </a>
+    @endauth
 
     @if(session('success'))
         <div class="message">
             {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="message">
+            {{ session('error') }}
         </div>
     @endif
 
@@ -169,13 +155,9 @@
                 @forelse($merchants as $merchant)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
-
                         <td>{{ $merchant->username }}</td>
-
                         <td>{{ $merchant->merchant_name }}</td>
-
                         <td>{{ $merchant->address }}</td>
-
                         <td>{{ $merchant->phone ?? '-' }}</td>
 
                         <td>
@@ -190,34 +172,38 @@
                                     Detail
                                 </a>
 
-                                @if($merchant->user_id === auth()->id())
+                                @auth
+                                    @if((int) $merchant->user_id === (int) auth()->id())
 
-                                    <span class="owner-label">Toko Saya</span>
+                                        <span class="owner-label">Toko Saya</span>
 
-                                    <a href="{{ route('merchants.edit', $merchant->id) }}"
-                                       class="btn edit">
-                                        Edit
-                                    </a>
+                                        <a href="{{ route('merchants.edit', $merchant->id) }}"
+                                           class="btn edit">
+                                            Edit
+                                        </a>
 
-                                    <form action="{{ route('merchants.destroy', $merchant->id) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Yakin ingin menghapus toko ini?')">
+                                        <form action="{{ route('merchants.destroy', $merchant->id) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Yakin ingin menghapus toko ini?')">
 
-                                        @csrf
-                                        @method('DELETE')
+                                            @csrf
+                                            @method('DELETE')
 
-                                        <button type="submit" class="btn delete">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                            <button type="submit" class="btn delete">
+                                                Hapus
+                                            </button>
+                                        </form>
 
+                                    @else
+                                        <span class="not-owner">
+                                            Toko pengguna lain
+                                        </span>
+                                    @endif
                                 @else
-
                                     <span class="not-owner">
-                                        Toko pengguna lain
+                                        Login untuk mengelola toko
                                     </span>
-
-                                @endif
+                                @endauth
 
                             </div>
                         </td>

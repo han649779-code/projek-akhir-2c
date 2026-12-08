@@ -10,6 +10,7 @@ use App\Http\Controllers\MerchantController;
 use App\Http\Controllers\FoodSurplusController;
 use App\Http\Controllers\ClaimController;
 
+
 // Dashboard + Notifikasi Claim Masuk
 Route::get('/', function () {
 
@@ -55,17 +56,31 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
 
-// Merchant hanya bisa diakses setelah login
+// MERCHANT
+// Route tambah, simpan, edit, update, hapus harus didaftarkan
+// sebelum route detail agar alamat /create tidak dianggap sebagai ID.
 Route::resource('merchants', MerchantController::class)
+    ->except(['index', 'show'])
     ->middleware('auth');
 
+// Daftar dan detail merchant bisa dilihat Guest.
+Route::resource('merchants', MerchantController::class)
+    ->only(['index', 'show']);
 
-// Food Surplus hanya bisa diakses setelah login
+
+// FOOD SURPLUS
+// Route tambah, simpan, edit, update, hapus didaftarkan lebih dahulu.
 Route::resource('food-surpluses', FoodSurplusController::class)
+    ->except(['index', 'show'])
     ->middleware('auth');
 
+// Daftar dan detail makanan bisa dilihat Guest.
+Route::resource('food-surpluses', FoodSurplusController::class)
+    ->only(['index', 'show']);
 
-// Claims hanya bisa diakses setelah login
+
+// CLAIM
+// Semua aktivitas claim wajib login.
 Route::middleware('auth')->group(function () {
 
     Route::patch(

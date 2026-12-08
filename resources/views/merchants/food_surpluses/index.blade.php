@@ -61,9 +61,7 @@
             color: white;
         }
 
-        .btn-add:hover {
-            background: #195e34;
-        }
+        .btn-add:hover { background: #195e34; }
 
         .alert {
             padding: 14px 17px;
@@ -99,9 +97,7 @@
             font-size: 13px;
         }
 
-        tbody tr:hover {
-            background: #fafcfb;
-        }
+        tbody tr:hover { background: #fafcfb; }
 
         .badge {
             display: inline-block;
@@ -149,17 +145,9 @@
             color: #bd3030;
         }
 
-        .btn-detail:hover {
-            background: #d2e4ff;
-        }
-
-        .btn-edit:hover {
-            background: #ffe5a5;
-        }
-
-        .btn-delete:hover {
-            background: #ffd1d1;
-        }
+        .btn-detail:hover { background: #d2e4ff; }
+        .btn-edit:hover { background: #ffe5a5; }
+        .btn-delete:hover { background: #ffd1d1; }
 
         .empty {
             text-align: center;
@@ -174,9 +162,7 @@
             font-size: 16px;
         }
 
-        .pagination {
-            margin-top: 22px;
-        }
+        .pagination { margin-top: 22px; }
 
         .owner-label {
             display: inline-block;
@@ -191,13 +177,8 @@
                 margin: 25px auto;
             }
 
-            .header h1 {
-                font-size: 24px;
-            }
-
-            .btn-add {
-                width: 100%;
-            }
+            .header h1 { font-size: 24px; }
+            .btn-add { width: 100%; }
         }
     </style>
 </head>
@@ -214,9 +195,15 @@
             </p>
         </div>
 
-        <a href="{{ route('food-surpluses.create') }}" class="btn btn-add">
-            + Tambah Food Surplus
-        </a>
+        @auth
+            <a href="{{ route('food-surpluses.create') }}" class="btn btn-add">
+                + Tambah Food Surplus
+            </a>
+        @else
+            <a href="{{ route('login') }}" class="btn btn-add">
+                Login untuk Tambah Makanan
+            </a>
+        @endauth
     </div>
 
     @if(session('success'))
@@ -259,9 +246,11 @@
                         <td>
                             {{ $food->merchant->merchant_name ?? 'Toko tidak tersedia' }}
 
-                            @if($food->merchant && (int) $food->merchant->user_id === (int) auth()->id())
-                                <div class="owner-label">Toko Saya</div>
-                            @endif
+                            @auth
+                                @if($food->merchant && (int) $food->merchant->user_id === (int) auth()->id())
+                                    <div class="owner-label">Toko Saya</div>
+                                @endif
+                            @endauth
                         </td>
 
                         <td>{{ $food->quantity }} porsi</td>
@@ -284,25 +273,28 @@
                                     Detail
                                 </a>
 
-                                @if($food->merchant && (int) $food->merchant->user_id === (int) auth()->id())
+                                @auth
+                                    @if($food->merchant && (int) $food->merchant->user_id === (int) auth()->id())
 
-                                    <a href="{{ route('food-surpluses.edit', $food->id) }}"
-                                       class="btn btn-edit">
-                                        Edit
-                                    </a>
+                                        <a href="{{ route('food-surpluses.edit', $food->id) }}"
+                                           class="btn btn-edit">
+                                            Edit
+                                        </a>
 
-                                    <form action="{{ route('food-surpluses.destroy', $food->id) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Yakin ingin menghapus makanan ini?')">
-                                        @csrf
-                                        @method('DELETE')
+                                        <form action="{{ route('food-surpluses.destroy', $food->id) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Yakin ingin menghapus makanan ini?')">
 
-                                        <button type="submit" class="btn btn-delete">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                            @csrf
+                                            @method('DELETE')
 
-                                @endif
+                                            <button type="submit" class="btn btn-delete">
+                                                Hapus
+                                            </button>
+                                        </form>
+
+                                    @endif
+                                @endauth
 
                             </div>
                         </td>

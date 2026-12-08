@@ -11,6 +11,10 @@ class AuthController extends Controller
     // Menampilkan halaman Register
     public function showRegister()
     {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
         return view('auth.register');
     }
 
@@ -23,7 +27,6 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // Semua akun baru memiliki role awal recipient
         $validated['role'] = 'recipient';
 
         $user = User::create($validated);
@@ -39,6 +42,10 @@ class AuthController extends Controller
     // Menampilkan halaman Login
     public function showLogin()
     {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
         return view('auth.login');
     }
 
@@ -53,7 +60,7 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard'))
+            return redirect()->route('dashboard')
                 ->with('success', 'Login berhasil! Selamat datang kembali.');
         }
 
@@ -72,7 +79,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')
+        return redirect()->route('dashboard')
             ->with('success', 'Kamu berhasil logout.');
     }
 }

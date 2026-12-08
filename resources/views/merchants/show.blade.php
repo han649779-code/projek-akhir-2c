@@ -14,6 +14,8 @@
             font-family: Arial, sans-serif;
             background: #f4f6f5;
             padding: 30px 15px;
+            margin: 0;
+            color: #333;
         }
 
         .container {
@@ -22,6 +24,7 @@
             background: white;
             padding: 25px;
             border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
         }
 
         h1 {
@@ -47,10 +50,21 @@
             color: white;
             text-decoration: none;
             border-radius: 5px;
+            border: none;
+            cursor: pointer;
         }
 
         .back {
             background: #666;
+        }
+
+        .notice {
+            margin-top: 18px;
+            padding: 12px;
+            background: #e8f4ec;
+            color: #237a45;
+            border-radius: 6px;
+            font-size: 14px;
         }
     </style>
 </head>
@@ -58,6 +72,7 @@
 <body>
 
 <div class="container">
+
     <h1>Detail Merchant</h1>
 
     <div class="item">
@@ -99,9 +114,22 @@
         Kembali
     </a>
 
-    <a href="{{ route('merchants.edit', $merchant->id) }}" class="btn">
-        Edit Merchant
-    </a>
+    @auth
+        @if((int) $merchant->user_id === (int) auth()->id())
+            <a href="{{ route('merchants.edit', $merchant->id) }}" class="btn">
+                Edit Merchant
+            </a>
+        @else
+            <div class="notice">
+                Kamu hanya dapat melihat detail toko ini.
+            </div>
+        @endif
+    @else
+        <div class="notice">
+            Login terlebih dahulu jika ingin membuka dan mengelola toko sendiri.
+        </div>
+    @endauth
+
 </div>
 
 </body>

@@ -921,51 +921,6 @@
         </section>
 
 
-        {{-- RINGKASAN --}}
-        <div class="section-heading">
-            <h3>Ringkasan Aktivitas</h3>
-            <span>FoodRescue Overview</span>
-        </div>
-
-        <section class="stats-grid">
-
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span class="stat-title">Merchant</span>
-                    <div class="stat-icon icon-green">▣</div>
-                </div>
-                <h2>Merchant</h2>
-                <p>Kelola toko makanan milikmu</p>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span class="stat-title">Food Surplus</span>
-                    <div class="stat-icon icon-yellow">♧</div>
-                </div>
-                <h2>Food</h2>
-                <p>Kelola makanan berlebih</p>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span class="stat-title">Claim</span>
-                    <div class="stat-icon icon-blue">▤</div>
-                </div>
-                <h2>Claim</h2>
-                <p>Kelola permintaan makanan</p>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span class="stat-title">Pending Claim</span>
-                    <div class="stat-icon icon-red">♧</div>
-                </div>
-                <h2>{{ $pendingCount }}</h2>
-                <p>Pengajuan menunggu persetujuan untuk tokomu</p>
-            </div>
-
-        </section>
 
 
 
