@@ -9,6 +9,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MerchantController;
 use App\Http\Controllers\FoodSurplusController;
 use App\Http\Controllers\ClaimController;
+use App\Http\Controllers\ProfileController;
 
 
 // Dashboard + Notifikasi Claim Masuk
@@ -54,6 +55,18 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+
+// PROFILE (Hanya bisa diakses setelah registrasi & login)
+Route::middleware('auth')->group(function () {
+
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+});
 
 
 // MERCHANT

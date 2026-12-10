@@ -82,6 +82,12 @@
             align-items: center;
             gap: 12px;
             margin-bottom: 30px;
+            color: white;
+            transition: .2s;
+        }
+
+        a.profile:hover {
+            background: rgba(255,255,255,.17);
         }
 
         .avatar {
@@ -96,6 +102,13 @@
             font-size: 19px;
             font-weight: bold;
             flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .profile-info {
@@ -248,6 +261,15 @@
             color: #c7d5ca;
         }
 
+        .search-box button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 0;
+        }
+
         .topbar-right {
             display: flex;
             align-items: center;
@@ -290,6 +312,13 @@
             align-items: center;
             gap: 10px;
             font-size: 13px;
+            padding: 5px 10px;
+            border-radius: 25px;
+            transition: .2s;
+        }
+
+        a.user-top:hover {
+            background: rgba(255,255,255,.12);
         }
 
         /* CONTENT */
@@ -360,154 +389,6 @@
         .welcome-emoji {
             font-size: 65px;
             opacity: .9;
-        }
-
-        /* SECTION */
-
-        .section-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 28px 0 17px;
-        }
-
-        .section-heading h3 {
-            margin: 0;
-            font-size: 17px;
-        }
-
-        .section-heading span {
-            font-size: 12px;
-            color: var(--muted);
-        }
-
-        /* STAT CARDS */
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 17px;
-        }
-
-        .stat-card {
-            background: white;
-            padding: 21px;
-            border-radius: 12px;
-            border: 1px solid #edf0ed;
-            box-shadow: 0 3px 12px rgba(0,0,0,.025);
-            min-height: 145px;
-        }
-
-        .stat-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .stat-title {
-            color: #7d8980;
-            font-size: 13px;
-        }
-
-        .stat-icon {
-            width: 39px;
-            height: 39px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-        }
-
-        .icon-green {
-            background: #e3f1e6;
-            color: #237a45;
-        }
-
-        .icon-yellow {
-            background: #fff3d8;
-            color: #bb861e;
-        }
-
-        .icon-blue {
-            background: #e6effa;
-            color: #4779b7;
-        }
-
-        .icon-red {
-            background: #fbe9e6;
-            color: #c65d4c;
-        }
-
-        .stat-card h2 {
-            margin: 17px 0 5px;
-            font-size: 25px;
-            color: #26352b;
-        }
-
-        .stat-card p {
-            margin: 0;
-            color: #8b958e;
-            font-size: 12px;
-        }
-
-        /* QUICK MENU */
-
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-        }
-
-        .feature-card {
-            background: white;
-            border: 1px solid #edf0ed;
-            border-radius: 13px;
-            padding: 23px;
-            transition: .2s;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 22px rgba(0,0,0,.06);
-        }
-
-        .feature-icon {
-            width: 47px;
-            height: 47px;
-            background: var(--green-light);
-            color: var(--green-main);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-            margin-bottom: 17px;
-        }
-
-        .feature-card h4 {
-            margin: 0 0 9px;
-            font-size: 16px;
-            color: #26352b;
-        }
-
-        .feature-card p {
-            color: #849087;
-            font-size: 13px;
-            line-height: 1.6;
-            min-height: 40px;
-            margin: 0 0 17px;
-        }
-
-        .feature-link {
-            color: var(--green-main);
-            font-weight: bold;
-            font-size: 13px;
-        }
-
-        .feature-link:hover {
-            color: var(--green-dark);
         }
 
         /* NOTIFICATION */
@@ -620,14 +501,6 @@
         }
 
         @media (max-width: 1100px) {
-            .stats-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .feature-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
             .content {
                 padding: 27px;
             }
@@ -699,11 +572,6 @@
         }
 
         @media (max-width: 480px) {
-            .stats-grid,
-            .feature-grid {
-                grid-template-columns: 1fr;
-            }
-
             .search-box {
                 max-width: 145px;
             }
@@ -738,25 +606,30 @@
         <div class="brand-name">FoodRescue</div>
     </div>
 
-    <div class="profile">
-        <div class="avatar">
-            @auth
-                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-            @else
-                F
-            @endauth
-        </div>
+    @auth
+        <a href="{{ route('profile.edit') }}" class="profile" title="Edit Profil">
+            <div class="avatar">
+                @if(Auth::user()->avatar)
+                    <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}">
+                @else
+                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                @endif
+            </div>
 
-        <div class="profile-info">
-            @auth
+            <div class="profile-info">
                 <strong>{{ Auth::user()->name }}</strong>
-                <span>FoodRescue Member</span>
-            @else
+                <span>Edit Profil ✎</span>
+            </div>
+        </a>
+    @else
+        <div class="profile">
+            <div class="avatar">F</div>
+            <div class="profile-info">
                 <strong>Guest User</strong>
                 <span>Welcome to FoodRescue</span>
-            @endauth
+            </div>
         </div>
-    </div>
+    @endauth
 
     <div class="menu-label">MAIN MENU</div>
 
@@ -788,11 +661,6 @@
             @if($pendingCount > 0)
                 <span class="nav-count">{{ $pendingCount }}</span>
             @endif
-        </a>
-
-        <a href="{{ route('claims.create') }}">
-            <span class="nav-icon">＋</span>
-            Cari Makanan
         </a>
 
     </nav>
@@ -842,12 +710,12 @@
                 ☰
             </button>
 
-            <div class="search-box">
+            <form action="{{ route('food-surpluses.index') }}" method="GET" class="search-box">
                 <input type="text"
-                       id="dashboardSearch"
-                       placeholder="Search menu...">
-                <span>⌕</span>
-            </div>
+                       name="search"
+                       placeholder="Cari makanan surplus...">
+                <button type="submit" title="Cari">⌕</button>
+            </form>
 
         </div>
 
@@ -865,12 +733,16 @@
                     @endif
                 </a>
 
-                <div class="user-top">
+                <a href="{{ route('profile.edit') }}" class="user-top" title="Edit Profil">
                     <div class="avatar">
-                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                        @if(Auth::user()->avatar)
+                            <img src="{{ asset('storage/' . Auth::user()->avatar) }}" alt="{{ Auth::user()->name }}">
+                        @else
+                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                        @endif
                     </div>
                     <span>{{ Auth::user()->name }}</span>
-                </div>
+                </a>
             @else
                 <a href="{{ route('login') }}" class="user-top">
                     Login
@@ -919,10 +791,6 @@
             <div class="welcome-emoji">🥗</div>
 
         </section>
-
-
-
-
 
 
         {{-- NOTIFIKASI CLAIM --}}
@@ -1026,17 +894,6 @@
         document.getElementById('sidebar').classList.remove('open');
         document.getElementById('sidebarOverlay').classList.remove('show');
     }
-
-    // Pencarian menu dashboard
-    document.getElementById('dashboardSearch').addEventListener('input', function () {
-        const keyword = this.value.toLowerCase();
-        const cards = document.querySelectorAll('.feature-card');
-
-        cards.forEach(function (card) {
-            const content = card.innerText.toLowerCase();
-            card.style.display = content.includes(keyword) ? '' : 'none';
-        });
-    });
 </script>
 
 </body>

@@ -28,22 +28,23 @@ class ClaimController extends Controller
         return view('claims.index', compact('claims'));
     }
 
-    public function create()
-    {
-        $foodSurpluses = FoodSurplus::with('merchant')
-            ->where('status', 'available')
-            ->where('expired_at', '>', now())
-            ->where('quantity', '>', 0)
-            ->whereHas('merchant', function ($query) {
-                $query->where('user_id', '!=', Auth::id())
-                    ->orWhereNull('user_id');
-            })
-            ->orderBy('food_name')
-            ->get();
+   public function create(Request $request)
+{
+    $selectedFoodId = $request->query('food_surplus_id');
 
-        return view('claims.create', compact('foodSurpluses'));
-    }
+    $foodSurpluses = FoodSurplus::with('merchant')
+        ->where('status', 'available')
+        ->where('expired_at', '>', now())
+        ->where('quantity', '>', 0)
+        ->whereHas('merchant', function ($query) {
+            $query->where('user_id', '!=', Auth::id())
+                ->orWhereNull('user_id');
+        })
+        ->orderBy('food_name')
+        ->get();
 
+    return view('claims.create', compact('foodSurpluses', 'selectedFoodId'));
+}
     public function store(Request $request)
     {
         $validated = $request->validate([
