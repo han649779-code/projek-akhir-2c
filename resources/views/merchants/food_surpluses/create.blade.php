@@ -187,7 +187,7 @@
             </div>
         @endif
 
-        <form action="{{ route('food-surpluses.store') }}" method="POST">
+        <form action="{{ route('food-surpluses.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="form-group">
@@ -226,6 +226,24 @@
                 >
 
                 @error('food_name')
+                    <div class="error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="image">Foto Makanan (Opsional)</label>
+
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+                <small style="color: #77847b; display: block; margin-top: 5px;">
+                    Format: JPG, JPEG, PNG, atau WEBP. Maksimal 2MB.
+                </small>
+
+                @error('image')
                     <div class="error">{{ $message }}</div>
                 @enderror
             </div>

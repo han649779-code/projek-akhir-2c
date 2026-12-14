@@ -62,6 +62,13 @@
             border-color: #237a45;
         }
 
+        .stock-hint {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #6b776e;
+        }
+
         .error-box {
             background: #fdeaea;
             color: #b42318;
@@ -161,11 +168,12 @@
                 <label for="food_surplus_id">Pilih Makanan</label>
 
                 <select name="food_surplus_id" id="food_surplus_id" required>
-                    <option value="">-- Pilih Makanan --</option>
+                    <option value="" data-stock="">-- Pilih Makanan --</option>
 
                     @foreach($foodSurpluses as $food)
                         <option value="{{ $food->id }}"
-                            {{ old('food_surplus_id') == $food->id ? 'selected' : '' }}>
+                            data-stock="{{ $food->quantity }}"
+                            {{ old('food_surplus_id', $selectedFoodId ?? '') == $food->id ? 'selected' : '' }}>
                             {{ $food->food_name }}
                             - Stok: {{ $food->quantity }} porsi
                             - {{ $food->merchant->merchant_name ?? 'Toko' }}
@@ -189,6 +197,7 @@
                     value="{{ old('quantity', 1) }}"
                     required
                 >
+                <small class="stock-hint" id="stockHint">Pilih makanan terlebih dahulu untuk melihat maksimal stok.</small>
 
                 @error('quantity')
                     <div class="field-error">{{ $message }}</div>
@@ -201,7 +210,7 @@
                 <textarea
                     name="notes"
                     id="notes"
-                    placeholder="Tuliskan catatan untuk pemilik toko..."
+                    placeholder="Tuliskan catatan untuk pemilik toko (misal: jam perkiraan ambil)..."
                 >{{ old('notes') }}</textarea>
 
                 @error('notes')
@@ -222,5 +231,34 @@
     @endif
 
 </div>
+
+<script>
+    const foodSelect = document.getElementById('food_surplus_id');
+    const quantityInput = document.getElementById('quantity');
+    const stockHint = document.getElementById('stockHint');
+
+    function updateMaxStock() {
+        if (!foodSelect) return;
+        const selectedOption = foodSelect.options[foodSelect.selectedIndex];
+        const maxStock = selectedOption ? selectedOption.getAttribute('data-stock') : '';
+
+        if (maxStock) {
+            quantityInput.max = maxStock;
+            stockHint.textContent = 'Maksimal yang dapat diklaim: ' + maxStock + ' porsi.';
+            if (parseInt(quantityInput.value) > parseInt(maxStock)) {
+                quantityInput.value = maxStock;
+            }
+        } else {
+            quantityInput.removeAttribute('max');
+            stockHint.textContent = 'Pilih makanan terlebih dahulu untuk melihat maksimal stok.';
+        }
+    }
+
+    if (foodSelect) {
+        foodSelect.addEventListener('change', updateMaxStock);
+        updateMaxStock();
+    }
+</script>
+
 </body>
 </html>
