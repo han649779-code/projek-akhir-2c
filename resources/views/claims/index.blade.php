@@ -122,7 +122,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 1100px;
+            min-width: 1120px;
         }
 
         th, td {
@@ -141,6 +141,24 @@
 
         tr:hover {
             background: #fafcfb;
+        }
+
+        .claim-code {
+            display: inline-block;
+            background: #f1f5f3;
+            color: #26352b;
+            border: 1px solid #dce5df;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .sub-info {
+            color: #7b877e;
+            font-size: 12px;
+            margin-top: 4px;
         }
 
         .status {
@@ -192,8 +210,20 @@
         .role-note {
             display: inline-block;
             margin-top: 5px;
-            color: #237a45;
+            padding: 2px 7px;
+            border-radius: 5px;
             font-size: 11px;
+            font-weight: bold;
+        }
+
+        .role-buyer {
+            background: #e8f5e9;
+            color: #237a45;
+        }
+
+        .role-merchant {
+            background: #fff4d6;
+            color: #8a6200;
         }
 
         .pagination {
@@ -378,6 +408,7 @@
             <thead>
                 <tr>
                     <th>No</th>
+                    <th>Kode Klaim</th>
                     <th>Penerima</th>
                     <th>Makanan</th>
                     <th>Merchant</th>
@@ -408,21 +439,36 @@
                         </td>
 
                         <td>
-                            {{ $claim->user->name ?? '-' }}
+                            <span class="claim-code">
+                                #CLM-{{ str_pad($claim->id, 4, '0', STR_PAD_LEFT) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>{{ $claim->user->name ?? '-' }}</strong>
 
                             @if($isBuyer)
-                                <div class="role-note">
-                                    Klaim Saya
+                                <div>
+                                    <span class="role-note role-buyer">Klaim Saya</span>
+                                </div>
+                            @elseif($isMerchantOwner)
+                                <div>
+                                    <span class="role-note role-merchant">Klaim Masuk</span>
                                 </div>
                             @endif
                         </td>
 
                         <td>
-                            {{ $claim->foodSurplus->food_name ?? '-' }}
+                            <strong>{{ $claim->foodSurplus->food_name ?? '-' }}</strong>
                         </td>
 
                         <td>
-                            {{ $claim->foodSurplus->merchant->merchant_name ?? '-' }}
+                            <strong>{{ $claim->foodSurplus->merchant->merchant_name ?? '-' }}</strong>
+                            @if(!empty($claim->foodSurplus->merchant->address))
+                                <div class="sub-info">
+                                    📍 {{ \Illuminate\Support\Str::limit($claim->foodSurplus->merchant->address, 35) }}
+                                </div>
+                            @endif
                         </td>
 
                         <td>
@@ -544,7 +590,7 @@
                 @empty
 
                     <tr>
-                        <td colspan="8" class="empty">
+                        <td colspan="9" class="empty">
                             Belum ada pengajuan Claim untuk akun ini.
                         </td>
                     </tr>
