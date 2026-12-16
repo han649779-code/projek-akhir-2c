@@ -47,11 +47,12 @@ class ClaimController extends Controller
 }
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'food_surplus_id' => 'required|integer|exists:food_surpluses,id',
-            'quantity' => 'required|integer|min:1',
-            'notes' => 'nullable|string|max:1000',
-        ]);
+       $validated = $request->validate([
+    'food_surplus_id' => 'required|integer|exists:food_surpluses,id',
+    'quantity' => 'required|integer|min:1',
+    'notes' => 'nullable|string|max:1000',
+    'spice_level' => 'required|in:none,mild,normal,spicy',
+]);
 
         DB::transaction(function () use ($validated) {
             $foodSurplus = FoodSurplus::with('merchant')
@@ -89,6 +90,7 @@ class ClaimController extends Controller
                 'quantity' => $validated['quantity'],
                 'status' => 'pending',
                 'notes' => $validated['notes'] ?? null,
+                'spice_level' => $validated['spice_level'],
             ]);
         });
 
@@ -99,7 +101,12 @@ class ClaimController extends Controller
 
     public function show(Claim $claim)
     {
-        $claim->load(['user', 'foodSurplus.merchant']);
+        $claim->load([
+    'user',
+    'foodSurplus.merchant',
+    'merchantRating',
+    'foodRating',
+]);
 
         $isBuyer = (int) $claim->user_id === (int) Auth::id();
 
@@ -198,6 +205,8 @@ class ClaimController extends Controller
                 'food_surplus_id' => $foodSurplus->id,
                 'quantity' => $validated['quantity'],
                 'notes' => $validated['notes'] ?? null,
+                'spice_level' => $validated['spice_level'],
+
             ]);
         });
 
