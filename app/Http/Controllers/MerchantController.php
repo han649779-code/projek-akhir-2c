@@ -11,7 +11,10 @@ class MerchantController extends Controller
 {
     public function index()
     {
-        $merchants = Merchant::latest()->get();
+        $merchants = Merchant::withAvg('ratings', 'rating')
+            ->withCount('ratings')
+            ->latest()
+            ->get();
 
         return view('merchants.index', compact('merchants'));
     }
@@ -32,7 +35,6 @@ class MerchantController extends Controller
             'status' => 'required|in:active,inactive',
         ]);
 
-        // Hubungkan toko dengan akun yang sedang login.
         $validated['user_id'] = Auth::id();
 
         Merchant::create($validated);
@@ -43,12 +45,18 @@ class MerchantController extends Controller
 
     public function show(Merchant $merchant)
     {
+        $merchant->load([
+            'ratings.user',
+        ]);
+
+        $merchant->loadAvg('ratings', 'rating');
+        $merchant->loadCount('ratings');
+
         return view('merchants.show', compact('merchant'));
     }
 
     public function edit(Merchant $merchant)
     {
-        // Hanya pemilik toko yang boleh mengedit.
         abort_unless((int) $merchant->user_id === (int) Auth::id(), 403);
 
         return view('merchants.edit', compact('merchant'));
@@ -56,7 +64,6 @@ class MerchantController extends Controller
 
     public function update(Request $request, Merchant $merchant)
     {
-        // Pastikan toko milik akun yang sedang login.
         abort_unless((int) $merchant->user_id === (int) Auth::id(), 403);
 
         $validated = $request->validate([
@@ -82,7 +89,6 @@ class MerchantController extends Controller
 
     public function destroy(Merchant $merchant)
     {
-        // Hanya pemilik toko yang boleh menghapus.
         abort_unless((int) $merchant->user_id === (int) Auth::id(), 403);
 
         $merchant->delete();

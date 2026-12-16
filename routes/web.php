@@ -10,6 +10,9 @@ use App\Http\Controllers\MerchantController;
 use App\Http\Controllers\FoodSurplusController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\RatingController;
+use App\Http\Controllers\FoodCommentController;
 
 
 // Dashboard + Notifikasi Claim Masuk
@@ -104,3 +107,25 @@ Route::middleware('auth')->group(function () {
     Route::resource('claims', ClaimController::class);
 
 });
+// CHAT USER DAN MERCHANT
+Route::middleware('auth')->prefix('chat')->name('chat.')->group(function () {
+    Route::get('/merchants', [ChatController::class, 'merchants'])->name('merchants');
+    Route::get('/conversations', [ChatController::class, 'conversations'])->name('conversations');
+    Route::post('/conversations', [ChatController::class, 'start'])->name('start');
+    Route::get('/conversations/{conversation}/messages', [ChatController::class, 'messages'])->name('messages');
+    Route::post('/conversations/{conversation}/messages', [ChatController::class, 'send'])->name('send');
+});
+
+// RATING MERCHANT DAN MAKANAN
+Route::post('/claims/{claim}/ratings', [RatingController::class, 'store'])
+    ->middleware('auth')
+    ->name('claims.ratings.store');
+
+// KOMENTAR MAKANAN
+Route::post('/food-surpluses/{foodSurplus}/comments', [FoodCommentController::class, 'store'])
+    ->middleware('auth')
+    ->name('food-surpluses.comments.store');
+
+Route::delete('/food-comments/{comment}', [FoodCommentController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('food-comments.destroy');

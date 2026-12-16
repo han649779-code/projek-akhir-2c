@@ -10,22 +10,21 @@ use Illuminate\Support\Facades\Storage;
 
 class FoodSurplusController extends Controller
 {
-    // Menampilkan semua makanan + pencarian, filter status, dan urutkan kedaluwarsa.
+    // Menampilkan semua makanan, pencarian, filter, dan rating.
     public function index(Request $request)
     {
-        $query = FoodSurplus::with('merchant');
+        $query = FoodSurplus::with('merchant')
+            ->withAvg('ratings', 'rating')
+            ->withCount('ratings');
 
-        // Pencarian berdasarkan nama makanan
         if ($request->filled('search')) {
             $query->where('food_name', 'like', '%' . $request->search . '%');
         }
 
-        // Filter berdasarkan status makanan
         if ($request->filled('status') && in_array($request->status, ['available', 'claimed', 'expired'])) {
             $query->where('status', $request->status);
         }
 
-        // Pengurutan berdasarkan tanggal kedaluwarsa atau terbaru
         if ($request->sort_expired === 'asc') {
             $query->orderBy('expired_at', 'asc');
         } elseif ($request->sort_expired === 'desc') {
@@ -55,7 +54,7 @@ class FoodSurplusController extends Controller
         return view('merchants.food_surpluses.create', compact('merchants'));
     }
 
-    // Menyimpan makanan + foto.
+    // Menyimpan makanan dan foto.
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -68,7 +67,6 @@ class FoodSurplusController extends Controller
             'status' => 'required|in:available,claimed,expired',
         ]);
 
-        // Pastikan toko benar-benar milik pengguna login.
         $merchant = Merchant::where('id', $validated['merchant_id'])
             ->where('user_id', Auth::id())
             ->where('status', 'active')
@@ -87,10 +85,16 @@ class FoodSurplusController extends Controller
             ->with('success', 'Food surplus berhasil ditambahkan.');
     }
 
-    // Menampilkan detail makanan.
+    // Menampilkan detail makanan, rating, dan komentar.
     public function show(FoodSurplus $foodSurplus)
     {
-        $foodSurplus->load('merchant');
+        $foodSurplus->load([
+            'merchant',
+            'comments.user',
+        ]);
+
+        $foodSurplus->loadAvg('ratings', 'rating');
+        $foodSurplus->loadCount('ratings');
 
         return view('merchants.food_surpluses.show', compact('foodSurplus'));
     }
@@ -109,7 +113,7 @@ class FoodSurplusController extends Controller
         return view('merchants.food_surpluses.edit', compact('foodSurplus'));
     }
 
-    // Memperbarui makanan + kelola foto lama/baru.
+    // Memperbarui makanan dan foto.
     public function update(Request $request, FoodSurplus $foodSurplus)
     {
         abort_unless(
@@ -128,10 +132,8 @@ class FoodSurplusController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            // Simpan foto baru terlebih dahulu
             $newImagePath = $request->file('image')->store('food-surpluses', 'public');
 
-            // Hapus foto lama jika ada
             if ($foodSurplus->image && Storage::disk('public')->exists($foodSurplus->image)) {
                 Storage::disk('public')->delete($foodSurplus->image);
             }
@@ -146,7 +148,7 @@ class FoodSurplusController extends Controller
             ->with('success', 'Food surplus berhasil diperbarui.');
     }
 
-    // Menghapus makanan + file foto di storage.
+    // Menghapus makanan dan foto.
     public function destroy(FoodSurplus $foodSurplus)
     {
         abort_unless(

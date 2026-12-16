@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Claim extends Model
 {
@@ -16,6 +17,7 @@ class Claim extends Model
         'quantity',
         'status',
         'notes',
+        'spice_level',
     ];
 
     protected $casts = [
@@ -30,5 +32,15 @@ class Claim extends Model
     public function foodSurplus(): BelongsTo
     {
         return $this->belongsTo(FoodSurplus::class);
+    }
+
+    public function merchantRating(): HasOne
+    {
+        return $this->hasOne(MerchantRating::class);
+    }
+
+    public function foodRating(): HasOne
+    {
+        return $this->hasOne(FoodRating::class);
     }
 }
