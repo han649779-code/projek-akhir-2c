@@ -47,6 +47,7 @@
             display: flex;
             flex-direction: column;
             transition: transform .3s ease;
+            overflow-y: auto;
         }
 
         .brand {
@@ -178,6 +179,7 @@
 
         .sidebar-bottom {
             margin-top: auto;
+            padding-top: 25px;
         }
 
         .logout-button {
@@ -201,6 +203,7 @@
         .main {
             margin-left: 260px;
             min-height: 100vh;
+            transition: margin-left .3s ease;
         }
 
         /* TOPBAR */
@@ -487,8 +490,119 @@
             margin: 0;
         }
 
+        /* BERITA DAN PENGUMUMAN */
+
+        .updates-section {
+            margin-top: 32px;
+        }
+
+        .updates-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .updates-heading h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #25392c;
+        }
+
+        .updates-heading a {
+            color: var(--green-main);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .updates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .update-card {
+            background: white;
+            border: 1px solid #e8ede8;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,.035);
+            min-width: 0;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .update-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 18px rgba(0,0,0,.07);
+        }
+
+        .update-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+
+        .update-body {
+            padding: 20px;
+        }
+
+        .update-body h3 {
+            margin: 9px 0;
+            font-size: 17px;
+            line-height: 1.45;
+            color: #234b35;
+            overflow-wrap: anywhere;
+        }
+
+        .update-body p {
+            color: #718077;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 9px 0 15px;
+        }
+
+        .update-meta {
+            color: #89948b;
+            font-size: 12px;
+        }
+
+        .update-pin {
+            display: inline-block;
+            background: #fff0cc;
+            color: #856404;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .update-read {
+            display: inline-block;
+            color: var(--green-main);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .update-read:hover {
+            color: var(--green-dark);
+            text-decoration: underline;
+        }
+
+        .update-empty {
+            background: white;
+            padding: 22px;
+            border: 1px solid #e8ede8;
+            border-radius: 12px;
+            color: #849087;
+            font-size: 13px;
+        }
+
         footer {
-            padding: 25px 0 5px;
+            padding: 30px 0 5px;
             text-align: center;
             color: #9aa49d;
             font-size: 12px;
@@ -569,6 +683,14 @@
             .page-heading h1 {
                 font-size: 21px;
             }
+
+            .updates-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .update-card img {
+                height: 190px;
+            }
         }
 
         @media (max-width: 480px) {
@@ -587,6 +709,10 @@
 
             .date-label {
                 font-size: 11px;
+            }
+
+            .updates-heading {
+                align-items: flex-start;
             }
         }
     </style>
@@ -662,6 +788,34 @@
                 <span class="nav-count">{{ $pendingCount }}</span>
             @endif
         </a>
+
+        <a href="{{ route('news.index') }}"
+           class="{{ request()->routeIs('news.*') ? 'active' : '' }}">
+            <span class="nav-icon">📰</span>
+            Berita
+        </a>
+
+        <a href="{{ route('announcements.index') }}"
+           class="{{ request()->routeIs('announcements.*') ? 'active' : '' }}">
+            <span class="nav-icon">📢</span>
+            Pengumuman
+        </a>
+
+        @auth
+            @if(in_array(Auth::user()->role, ['admin', 'super_admin']))
+                <div class="menu-label" style="margin-top:22px;">ADMIN PANEL</div>
+
+                <a href="{{ route('admin.news.index') }}">
+                    <span class="nav-icon">✎</span>
+                    Kelola Berita
+                </a>
+
+                <a href="{{ route('admin.announcements.index') }}">
+                    <span class="nav-icon">⚙</span>
+                    Kelola Pengumuman
+                </a>
+            @endif
+        @endauth
 
     </nav>
 
@@ -858,6 +1012,113 @@
 
             @endif
         @endauth
+
+
+        {{-- BERITA TERBARU --}}
+        <section class="updates-section">
+
+            <div class="updates-heading">
+                <h2>📰 Berita Terbaru</h2>
+                <a href="{{ route('news.index') }}">Lihat semua berita →</a>
+            </div>
+
+            @if(isset($latestNews) && $latestNews->count())
+                <div class="updates-grid">
+
+                    @foreach($latestNews as $item)
+                        <article class="update-card">
+
+                            @if($item->image_path)
+                                <img
+                                    src="{{ asset('storage/' . $item->image_path) }}"
+                                    alt="{{ $item->title }}"
+                                >
+                            @endif
+
+                            <div class="update-body">
+
+                                @if($item->is_pinned)
+                                    <span class="update-pin">📌 Disematkan</span>
+                                @endif
+
+                                <div class="update-meta">
+                                    {{ $item->published_at?->format('d M Y') }}
+                                </div>
+
+                                <h3>{{ $item->title }}</h3>
+
+                                <p>
+                                    {{ $item->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($item->content), 110) }}
+                                </p>
+
+                                <a class="update-read"
+                                   href="{{ route('news.show', $item->slug) }}">
+                                    Baca selengkapnya →
+                                </a>
+
+                            </div>
+                        </article>
+                    @endforeach
+
+                </div>
+            @else
+                <div class="update-empty">
+                    Belum ada berita yang dipublikasikan.
+                </div>
+            @endif
+
+        </section>
+
+
+        {{-- PENGUMUMAN TERBARU: HANYA SATU BAGIAN --}}
+        <section class="updates-section">
+
+            <div class="updates-heading">
+                <h2>📢 Pengumuman</h2>
+                <a href="{{ route('announcements.index') }}">
+                    Lihat semua pengumuman →
+                </a>
+            </div>
+
+            @if(isset($latestAnnouncements) && $latestAnnouncements->count())
+                <div class="updates-grid">
+
+                    @foreach($latestAnnouncements as $item)
+                        <article class="update-card">
+
+                            <div class="update-body">
+
+                                @if($item->is_pinned)
+                                    <span class="update-pin">📌 Disematkan</span>
+                                @endif
+
+                                <div class="update-meta">
+                                    {{ $item->published_at?->format('d M Y') }}
+                                </div>
+
+                                <h3>{{ $item->title }}</h3>
+
+                                <p>
+                                    {{ \Illuminate\Support\Str::limit(strip_tags($item->content), 130) }}
+                                </p>
+
+                                <a class="update-read"
+                                   href="{{ route('announcements.show', $item->slug) }}">
+                                    Baca selengkapnya →
+                                </a>
+
+                            </div>
+                        </article>
+                    @endforeach
+
+                </div>
+            @else
+                <div class="update-empty">
+                    Belum ada pengumuman yang dipublikasikan.
+                </div>
+            @endif
+
+        </section>
 
 
         <footer>

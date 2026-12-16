@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $announcement->title }} - FoodRescue</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            color: #26352b;
+        }
+        header {
+            background: #237a45;
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        header a {
+            color: white;
+            text-decoration: none;
+            border: 1px solid white;
+            padding: 9px 14px;
+            border-radius: 7px;
+        }
+        .container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+        .article {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+            border-top: 5px solid #237a45;
+        }
+        .article h1 {
+            font-size: 30px;
+            line-height: 1.35;
+            margin-bottom: 12px;
+        }
+        .meta {
+            color: #718078;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .pinned {
+            display: inline-block;
+            background: #fff0cc;
+            color: #856404;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+        .content {
+            font-size: 16px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            background: #237a45;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+        @media (max-width: 600px) {
+            .article { padding: 20px; }
+            .article h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>FoodRescue - Pengumuman</h2>
+    <a href="{{ route('announcements.index') }}">Kembali ke Daftar</a>
+</header>
+
+<div class="container">
+    <article class="article">
+
+        @if($announcement->is_pinned)
+            <span class="pinned">📌 Pengumuman Disematkan</span>
+        @endif
+
+        <h1>{{ $announcement->title }}</h1>
+
+        <div class="meta">
+            Dipublikasikan pada
+            {{ $announcement->published_at?->format('d F Y') }}
+        </div>
+
+        <div class="content">
+            {!! nl2br(e($announcement->content)) !!}
+        </div>
+
+        <a href="{{ route('announcements.index') }}" class="back">
+            ← Kembali ke Pengumuman
+        </a>
+
+    </article>
+</div>
+
+</body>
+</html>
