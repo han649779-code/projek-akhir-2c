@@ -1,69 +1,76 @@
- <p align="center">
-  <img src="public/images/foodrescue-banner.png" width="100%" alt="FoodRescue Banner">
-</p>
+# 🍃 FoodRescue
 
-<p align="center">
-  <strong>Food Worth Saving.</strong>
-  <br>
-  Reducing Food Waste, Sharing More Benefits.
-</p>
+**Food Worth Saving.**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
-  <img src="https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white">
-  <img src="https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white">
-</p>
+FoodRescue adalah aplikasi berbasis web yang bertujuan mengurangi pemborosan makanan (*food waste*) dengan menghubungkan pemilik toko atau merchant yang memiliki surplus makanan dengan pengguna yang ingin mendapatkan makanan tersebut.
+
+Melalui FoodRescue, merchant dapat mengelola toko dan mempublikasikan informasi makanan surplus. Pengguna dapat melihat daftar toko, menemukan makanan yang tersedia, serta mengajukan klaim makanan secara online.
+
+![FoodRescue Banner](public/images/foodrescue-banner.png)
 
 ---
 
-## 🍃 About FoodRescue
+## 📌 Project Description
 
-FoodRescue adalah aplikasi berbasis web yang dikembangkan untuk membantu mengurangi pemborosan makanan (*food waste*) dengan menghubungkan merchant atau pemilik usaha makanan dengan masyarakat yang ingin memperoleh makanan berlebih yang masih layak dikonsumsi.
+FoodRescue dikembangkan sebagai proyek akhir kelompok untuk membangun platform berbasis web yang membantu pemanfaatan makanan berlebih agar tidak terbuang sia-sia.
 
-Melalui FoodRescue, merchant dapat membagikan informasi makanan berlebih, sedangkan pengguna dapat melihat dan mengajukan klaim terhadap makanan yang tersedia.
+Aplikasi ini menyediakan sistem autentikasi pengguna, manajemen merchant, pengelolaan makanan surplus, dan fitur klaim makanan. Dengan adanya platform ini, informasi mengenai makanan yang masih layak dimanfaatkan dapat diakses dengan lebih mudah.
 
 ## 🎯 Project Objectives
 
-- Mengurangi jumlah makanan yang terbuang.
-- Membantu merchant menyalurkan makanan berlebih.
-- Memudahkan masyarakat mendapatkan makanan yang masih layak konsumsi.
-- Membangun ekosistem berbagi makanan melalui platform digital.
+- Mengurangi pemborosan makanan (*food waste*).
+- Menghubungkan merchant dengan pengguna yang membutuhkan makanan.
+- Mempermudah merchant dalam mengelola informasi makanan surplus.
+- Menyediakan sistem klaim makanan secara online.
+- Meningkatkan pemanfaatan makanan yang masih layak dikonsumsi.
 
-## ✨ Main Features
+## ✨ Features
 
 ### 1. Authentication
-- Register, login, dan logout.
-- Validasi data pengguna.
-- Mendukung banyak akun.
+- Registrasi akun pengguna.
+- Login dan logout.
+- Validasi data autentikasi.
+- Mendukung banyak akun pengguna.
+- Setiap pengguna baru secara otomatis mendapatkan role `recipient`.
 
-### 2. Dashboard
-- Informasi akun pengguna.
-- Navigasi sidebar.
-- Informasi klaim makanan masuk.
+### 2. Merchant Management
+- Melihat daftar merchant.
+- Melihat detail merchant.
+- Membuat toko atau merchant.
+- Mengedit informasi merchant.
+- Menghapus merchant.
+- Setiap merchant terhubung dengan akun pemiliknya.
+- Pengguna hanya dapat mengelola merchant miliknya sendiri.
 
-### 3. Merchant Management
-- Menambahkan merchant.
-- Melihat daftar dan detail merchant.
-- Mengedit dan menghapus merchant.
-- Pengamanan kepemilikan merchant.
+### 3. Food Surplus Management
+- Melihat daftar makanan surplus.
+- Melihat detail makanan surplus.
+- Menambahkan makanan surplus.
+- Mengedit informasi makanan surplus.
+- Menghapus makanan surplus.
+- Mengelola jumlah dan tanggal kedaluwarsa makanan.
+- Mengelola status ketersediaan makanan.
 
-### 4. Food Surplus Management
-- Menambahkan informasi makanan berlebih.
-- Melihat daftar dan detail makanan.
-- Mengedit dan menghapus makanan.
-- Mengelola jumlah dan tanggal kedaluwarsa.
-
-### 5. Claim Management
-- Mengajukan klaim makanan.
+### 4. Claim Management
+- Mengajukan klaim makanan surplus.
+- Melihat daftar klaim.
 - Melihat status klaim.
-- Menerima atau menolak klaim.
-- Menyelesaikan klaim.
-- Memperbarui jumlah makanan berdasarkan klaim yang disetujui.
+- Merchant dapat menerima atau menolak klaim.
+- Merchant dapat memperbarui status klaim.
+- Jumlah makanan diperbarui ketika klaim disetujui.
+- Status makanan berubah ketika jumlah tersedia habis.
+
+### 5. Dashboard
+- Menampilkan informasi utama aplikasi.
+- Menampilkan informasi klaim yang masuk.
+- Menampilkan navigasi melalui sidebar.
+- Menampilkan notifikasi klaim untuk pemilik merchant.
 
 ### 6. Access Control
-- Pengunjung dapat melihat merchant dan makanan.
-- Login diperlukan untuk tindakan tertentu.
-- Merchant hanya dapat mengelola tokonya sendiri.
+- Pengunjung dapat melihat daftar merchant dan makanan surplus.
+- Pengguna harus login untuk melakukan tindakan tertentu.
+- Pengelolaan merchant dibatasi berdasarkan kepemilikan akun.
+- Fitur klaim hanya dapat digunakan oleh pengguna yang sudah login.
 
 ## 🛠️ Technology Stack
 
@@ -71,68 +78,101 @@ Melalui FoodRescue, merchant dapat membagikan informasi makanan berlebih, sedang
 |---|---|
 | Laravel 13 | Backend Framework |
 | PHP 8.3 | Programming Language |
+| MySQL | Database Management System |
 | Blade | Template Engine |
-| SQLite | Database |
-| HTML | Page Structure |
-| CSS | Styling |
-| JavaScript | Interactivity |
+| Tailwind CSS 4 | CSS Framework |
+| JavaScript | Programming Language |
+| Vite | Frontend Build Tool |
 | Git & GitHub | Version Control |
+| XAMPP | Local Development Environment |
 
-## ⚙️ Installation & Setup
+## 📋 Requirements
 
-### Requirements
-- PHP 8.3+
-- Composer
-- Git
-- Laravel 13
+Pastikan perangkat sudah memiliki:
 
-### Installation Steps
+- PHP 8.3 atau versi yang kompatibel.
+- Composer.
+- Node.js dan NPM.
+- MySQL.
+- XAMPP atau lingkungan server lokal lainnya.
+- Git.
 
-**1. Clone repository**
+## 🚀 Installation
+
+Ikuti langkah-langkah berikut untuk menjalankan FoodRescue di komputer lokal.
+
+### 1. Clone Repository
 
 ```bash
 git clone https://github.com/han649779-code/projek-akhir-2c.git
 ```
 
-**2. Enter project directory**
+### 2. Masuk ke Folder Project
 
 ```bash
 cd projek-akhir-2c
 ```
 
-**3. Install dependencies**
+### 3. Install PHP Dependencies
 
 ```bash
 composer install
 ```
 
-**4. Create environment file**
+### 4. Install JavaScript Dependencies
+
+```bash
+npm install
+```
+
+### 5. Buat File Environment
 
 ```bash
 copy .env.example .env
 ```
 
-**5. Generate application key**
+### 6. Generate Application Key
 
 ```bash
 php artisan key:generate
 ```
 
-**6. Run database migrations**
+### 7. Konfigurasi Database
 
-Pastikan konfigurasi SQLite pada `.env` sudah benar.
+Buat database dengan nama `foodrescue` melalui MySQL atau phpMyAdmin.
+
+Kemudian sesuaikan konfigurasi database pada file `.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=foodrescue
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Sesuaikan username dan password database dengan konfigurasi MySQL pada komputer masing-masing.
+
+### 8. Run Database Migrations
 
 ```bash
 php artisan migrate
 ```
 
-**7. Start development server**
+### 9. Build Frontend Assets
+
+```bash
+npm run build
+```
+
+### 10. Run Laravel Development Server
 
 ```bash
 php artisan serve
 ```
 
-**8. Open in browser**
+Buka aplikasi melalui browser:
 
 ```text
 http://127.0.0.1:8000
@@ -140,37 +180,61 @@ http://127.0.0.1:8000
 
 ## 📁 Project Structure
 
+Struktur direktori utama FoodRescue:
+
 ```text
-FoodRescue/
+projek-akhir-2c/
+│
 ├── app/
-├── bootstrap/
-├── config/
+│   ├── Http/
+│   │   └── Controllers/
+│   └── Models/
+│
 ├── database/
+│   ├── migrations/
+│   └── seeders/
+│
 ├── public/
 │   └── images/
 │       └── foodrescue-banner.png
+│
 ├── resources/
+│   ├── css/
+│   ├── js/
+│   └── views/
+│       ├── auth/
+│       ├── claims/
+│       ├── merchants/
+│       ├── dashboard.blade.php
+│       └── layouts/
+│
 ├── routes/
-├── storage/
-├── tests/
+│   └── web.php
+│
 ├── .env.example
-├── artisan
+├── package.json
 ├── composer.json
 └── README.md
 ```
 
-## 👥 Team Project
+## 👥 Team Members
 
-FoodRescue dikembangkan secara berkelompok sebagai bagian dari tugas akhir mata kuliah pemrograman web.
+FoodRescue dikembangkan secara berkelompok sebagai bagian dari proyek akhir.
 
-**GitHub Repository:**
+Setiap anggota kelompok bertanggung jawab atas bagian pengembangan yang telah dibagi, mulai dari pengelolaan merchant, autentikasi, pengelolaan makanan surplus, hingga fitur klaim makanan.
 
-https://github.com/han649779-code/projek-akhir-2c
+## 📌 Project Status
+
+**Development Completed**
+
+FoodRescue telah memiliki fitur utama berupa autentikasi pengguna, manajemen merchant, pengelolaan makanan surplus, manajemen klaim, dan dashboard.
+
+Pengembangan dilakukan secara bertahap menggunakan Laravel dan MySQL.
 
 ---
 
 <p align="center">
   <strong>🍃 FoodRescue — Food Worth Saving.</strong>
   <br>
-  Reducing Food Waste, Saving Food, Sharing Benefits.
+  <em>Reducing Food Waste, One Meal at a Time.</em>
 </p>
