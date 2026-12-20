@@ -1,58 +1,176 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+ <p align="center">
+  <img src="public/images/foodrescue-banner.png" width="100%" alt="FoodRescue Banner">
 </p>
 
-## About Laravel
+<p align="center">
+  <strong>Food Worth Saving.</strong>
+  <br>
+  Reducing Food Waste, Sharing More Benefits.
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  <img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
+  <img src="https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white">
+  <img src="https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white">
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🍃 About FoodRescue
 
-## Learning Laravel
+FoodRescue adalah aplikasi berbasis web yang dikembangkan untuk membantu mengurangi pemborosan makanan (*food waste*) dengan menghubungkan merchant atau pemilik usaha makanan dengan masyarakat yang ingin memperoleh makanan berlebih yang masih layak dikonsumsi.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Melalui FoodRescue, merchant dapat membagikan informasi makanan berlebih, sedangkan pengguna dapat melihat dan mengajukan klaim terhadap makanan yang tersedia.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🎯 Project Objectives
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Mengurangi jumlah makanan yang terbuang.
+- Membantu merchant menyalurkan makanan berlebih.
+- Memudahkan masyarakat mendapatkan makanan yang masih layak konsumsi.
+- Membangun ekosistem berbagi makanan melalui platform digital.
 
-## Agentic Development
+## ✨ Main Features
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Authentication
+- Register, login, dan logout.
+- Validasi data pengguna.
+- Mendukung banyak akun.
+
+### 2. Dashboard
+- Informasi akun pengguna.
+- Navigasi sidebar.
+- Informasi klaim makanan masuk.
+
+### 3. Merchant Management
+- Menambahkan merchant.
+- Melihat daftar dan detail merchant.
+- Mengedit dan menghapus merchant.
+- Pengamanan kepemilikan merchant.
+
+### 4. Food Surplus Management
+- Menambahkan informasi makanan berlebih.
+- Melihat daftar dan detail makanan.
+- Mengedit dan menghapus makanan.
+- Mengelola jumlah dan tanggal kedaluwarsa.
+
+### 5. Claim Management
+- Mengajukan klaim makanan.
+- Melihat status klaim.
+- Menerima atau menolak klaim.
+- Menyelesaikan klaim.
+- Memperbarui jumlah makanan berdasarkan klaim yang disetujui.
+
+### 6. Access Control
+- Pengunjung dapat melihat merchant dan makanan.
+- Login diperlukan untuk tindakan tertentu.
+- Merchant hanya dapat mengelola tokonya sendiri.
+
+## 🛠️ Technology Stack
+
+| Technology | Description |
+|---|---|
+| Laravel 13 | Backend Framework |
+| PHP 8.3 | Programming Language |
+| Blade | Template Engine |
+| SQLite | Database |
+| HTML | Page Structure |
+| CSS | Styling |
+| JavaScript | Interactivity |
+| Git & GitHub | Version Control |
+
+## ⚙️ Installation & Setup
+
+### Requirements
+- PHP 8.3+
+- Composer
+- Git
+- Laravel 13
+
+### Installation Steps
+
+**1. Clone repository**
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/han649779-code/projek-akhir-2c.git
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+**2. Enter project directory**
 
-## Contributing
+```bash
+cd projek-akhir-2c
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**3. Install dependencies**
 
-## Code of Conduct
+```bash
+composer install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**4. Create environment file**
 
-## Security Vulnerabilities
+```bash
+copy .env.example .env
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**5. Generate application key**
 
-## License
+```bash
+php artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**6. Run database migrations**
+
+Pastikan konfigurasi SQLite pada `.env` sudah benar.
+
+```bash
+php artisan migrate
+```
+
+**7. Start development server**
+
+```bash
+php artisan serve
+```
+
+**8. Open in browser**
+
+```text
+http://127.0.0.1:8000
+```
+
+## 📁 Project Structure
+
+```text
+FoodRescue/
+├── app/
+├── bootstrap/
+├── config/
+├── database/
+├── public/
+│   └── images/
+│       └── foodrescue-banner.png
+├── resources/
+├── routes/
+├── storage/
+├── tests/
+├── .env.example
+├── artisan
+├── composer.json
+└── README.md
+```
+
+## 👥 Team Project
+
+FoodRescue dikembangkan secara berkelompok sebagai bagian dari tugas akhir mata kuliah pemrograman web.
+
+**GitHub Repository:**
+
+https://github.com/han649779-code/projek-akhir-2c
+
+---
+
+<p align="center">
+  <strong>🍃 FoodRescue — Food Worth Saving.</strong>
+  <br>
+  Reducing Food Waste, Saving Food, Sharing Benefits.
+</p>
